@@ -8,6 +8,30 @@ Docker Compose setup for [PostgreSQL](https://www.postgresql.org/) (`postgres:18
 
 ## Getting Started
 
+### Method 1: Deploy a Single App (Using `curl`)
+
+Download only this app's `compose.yml` and `.env.example` without cloning the entire repository:
+
+1. **Create a directory and download the files:**
+   ```bash
+   mkdir postgres && cd postgres
+   curl -fsSL -o compose.yml https://raw.githubusercontent.com/softono/awesome-docker-apps/main/postgres/compose.yml
+   curl -fsSL -o .env.example https://raw.githubusercontent.com/softono/awesome-docker-apps/main/postgres/.env.example
+   ```
+
+2. **Configure `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders, replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+3. **Start the service:**
+   ```bash
+   docker compose up -d
+   ```
+
+### Method 2: Clone the Full Repository
+
 1. **Configure environment variables:**
    From the repository root, run `scripts/setup.sh` to create `postgres/.env` with a generated `POSTGRES_PASSWORD`:
    ```bash

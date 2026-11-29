@@ -8,6 +8,23 @@ Docker Compose setup for [Stremio Server](https://hub.docker.com/r/stremio/serve
 
 ## Getting Started
 
+### Method 1: Deploy a Single App (Using `curl`)
+
+Download only this app's `compose.yml` without cloning the entire repository:
+
+1. **Create a directory and download `compose.yml`:**
+   ```bash
+   mkdir stremio && cd stremio
+   curl -fsSL -o compose.yml https://raw.githubusercontent.com/softono/awesome-docker-apps/main/stremio/compose.yml
+   ```
+
+2. **Start the service:**
+   ```bash
+   docker compose up -d
+   ```
+
+### Method 2: Clone the Full Repository
+
 1. **Start the service:**
    ```bash
    cd stremio

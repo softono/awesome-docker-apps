@@ -12,6 +12,30 @@ Docker Compose setup for [Coolify](https://coolify.io/) (`ghcr.io/coollabsio/coo
 
 ## Getting Started
 
+### Method 1: Deploy a Single App (Using `curl`)
+
+Download only this app's `compose.yml` and `.env.example` without cloning the entire repository:
+
+1. **Create a directory and download the files:**
+   ```bash
+   mkdir coolify-main && cd coolify-main
+   curl -fsSL -o compose.yml https://raw.githubusercontent.com/softono/awesome-docker-apps/main/coolify-main/compose.yml
+   curl -fsSL -o .env.example https://raw.githubusercontent.com/softono/awesome-docker-apps/main/coolify-main/.env.example
+   ```
+
+2. **Configure `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders, replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+3. **Start the service:**
+   ```bash
+   docker compose up -d
+   ```
+
+### Method 2: Clone the Full Repository
+
 1. **Create the `coolify` database and user** in your running `postgres` container (once):
    ```bash
    docker exec -it postgres psql -U postgres -c "CREATE USER coolify WITH ENCRYPTED PASSWORD 'CHANGE_THIS_TO_YOUR_POSTGRES_PASSWORD';"

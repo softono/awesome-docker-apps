@@ -26,10 +26,43 @@ A curated collection of **416** production-ready **Docker Compose** setups and t
 
 ## Getting Started
 
+You can either deploy a **single app** directly using `curl` (without cloning the entire repository) or **clone the full repository** to use the automated secret-generation scripts.
+
+### Method 1: Deploy a Single App (Using `curl`)
+
+Ideal if you only want to run one app without downloading all 416+ templates. Replace `<folder_name>` with any app folder from the [Available Setups](#available-setups-416) table (for example, `uptime-kuma` or `actualbudget`):
+
+1. **Create a directory and download the files**
+   ```bash
+   mkdir <folder_name> && cd <folder_name>
+   curl -fsSL -o compose.yml https://raw.githubusercontent.com/softono/awesome-docker-apps/main/<folder_name>/compose.yml
+   curl -fsSL -o .env.example https://raw.githubusercontent.com/softono/awesome-docker-apps/main/<folder_name>/.env.example
+   ```
+
+2. **Create and configure `.env`**
+   ```bash
+   cp .env.example .env
+   ```
+   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders (e.g. `generate_random_key:alnum|32`), replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+3. **Start the containers**
+   ```bash
+   docker compose up -d
+   ```
+
+4. **Stop the containers**
+   ```bash
+   docker compose down
+   ```
+
+---
+
+### Method 2: Clone the Full Repository (With Automated Setup Scripts)
+
 1. **Clone the Repository**
    ```bash
-   git clone <repository-url>
-   cd apps
+   git clone https://github.com/softono/awesome-docker-apps.git
+   cd awesome-docker-apps
    ```
 
 2. **Initialize the Setup**
@@ -49,12 +82,11 @@ A curated collection of **416** production-ready **Docker Compose** setups and t
    ```cmd
    scripts\setup.bat <folder_name>
    ```
-   or
-   
+
+   Or copy `.env.example` to `.env` and edit it manually:
    ```bash
-   cp .env.example .env
+   cp <folder_name>/.env.example <folder_name>/.env
    ```
-   copy the `.env.example` file to `.env` and edit it manually.
 
 3. **Review Environment Variables**
    Open `<folder_name>/.env` and customize any domains, ports, or credentials as needed.
