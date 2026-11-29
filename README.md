@@ -1,10 +1,10 @@
-# Awesome Self-Hosted Docker Compose Templates (404 Ready-to-Deploy Apps)
+# Awesome Self-Hosted Docker Compose Templates (416 Ready-to-Deploy Apps)
 
-A curated collection of **404** production-ready **Docker Compose** setups and templates for self-hosted, open-source applications. Deploy popular tools for AI & LLMs, analytics, automation, databases, DevTools, media streaming, monitoring, security, and productivity on your own VPS, homelab, or cloud server in minutes.
+A curated collection of **416** production-ready **Docker Compose** setups and templates for self-hosted, open-source applications. Deploy popular tools for AI & LLMs, analytics, automation, databases, DevTools, media streaming, monitoring, security, and productivity on your own VPS, homelab, or cloud server in minutes.
 
 ## Why Use These Docker Compose Setups?
 
-- **404+ Ready-to-Use Stacks**: Pre-configured `compose.yml` and `.env.example` files for self-hosting open-source software without manual boilerplate.
+- **416+ Ready-to-Use Stacks**: Pre-configured `compose.yml` and `.env.example` files for self-hosting open-source software without manual boilerplate.
 - **Automated Secret & Env Generation**: Cross-platform setup scripts (`setup.sh`, `setup.ps1`, `setup.bat`) automatically copy `.env.example` to `.env` and generate secure random secrets (`alnum`, `hex`, `base64`).
 - **Portable & Vendor-Neutral**: Standard Docker Compose v2 configurations that run anywhere—Linux, macOS, Windows, bare-metal servers, homelabs, or cloud VMs.
 - **Per-App Documentation**: Every directory includes its own `README.md` with configuration notes, ports, and environment variables.
@@ -49,6 +49,12 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
    ```cmd
    scripts\setup.bat <folder_name>
    ```
+   or
+   
+   ```bash
+   cp .env.example .env
+   ```
+   copy the `.env.example` file to `.env` and edit it manually.
 
 3. **Review Environment Variables**
    Open `<folder_name>/.env` and customize any domains, ports, or credentials as needed.
@@ -73,7 +79,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | Pull latest images & recreate | `docker compose pull && docker compose up -d` |
 | Stop and remove containers (keep volumes) | `docker compose down` |
 
-## Available Setups (404)
+## Available Setups (416)
 
 | App | Category | Port | Description |
 | --- | --- | --- | --- |
@@ -227,8 +233,10 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`hatchet`](./hatchet/README.md) | `automation` | `80` | Hatchet allows you to run background tasks at scale with a high-throughput, low-latency computing service built on an open-source, fault-tolerant queue. |
 | [`healthchecks`](./healthchecks/README.md) | `monitoring` | `8000` | Healthchecks is a cron job monitoring service. It listens for HTTP requests and email messages from your cron jobs and scheduled tasks. |
 | [`heimdall`](./heimdall/README.md) | `productivity` | `80` | Heimdall is a dashboard for managing and organizing your server applications. |
+| [`hermes`](./hermes/README.md) | `ai` | `8642` | Docker Compose setup for running the official Hermes agent gateway and built-in web dashboard (`nousresearch/hermes-agent:latest`). |
 | [`hermes-agent`](./hermes-agent/README.md) | `ai` | `9119` | Hermes Agent - autonomous AI agent with persistent memory, scheduling, and built-in web dashboard. |
 | [`hermes-agent-with-webui`](./hermes-agent-with-webui/README.md) | `ai` | `8787` | Hermes Agent - autonomous AI agent with persistent memory, scheduling, and a self-hosted web chat UI. |
+| [`hermes_build`](./hermes_build/README.md) | `ai` | `—` | Docker Compose setup for building and running the Hermes agent gateway (`hermes-agent:local`) from `./source` using host networking. |
 | [`heyform`](./heyform/README.md) | `productivity` | `9157` | Allows anyone to create engaging conversational forms for surveys, questionnaires, quizzes, and polls. No coding skills required. |
 | [`hi-events`](./hi-events/README.md) | `productivity` | `80` | Open-source event management and ticketing platform. |
 | [`homarr`](./homarr/README.md) | `productivity` | `7575` | Homarr is a self-hosted homepage for your services. |
@@ -280,6 +288,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`macos`](./macos/README.md) | `productivity` | `8006` | Run macOS in a containerized environment. |
 | [`mage-ai`](./mage-ai/README.md) | `automation` | `6789` | Build, run, and manage data pipelines for integrating and transforming data. |
 | [`mailpit`](./mailpit/README.md) | `email` | `8025` | Email & SMTP testing tool with API for developers |
+| [`mariadb`](./mariadb/README.md) | `database` | `3306` | Docker Compose setup for [MariaDB](https://mariadb.org/) (`mariadb:12.3`), tuned for a 1 GB RAM / 2 CPU core footprint with its own `mariadb` Docker network. |
 | [`marimo`](./marimo/README.md) | `devtools` | `8080` | An open-source reactive notebook for Python — reproducible, git-friendly, SQL built-in, executable as a script, and shareable as an app. |
 | [`martin`](./martin/README.md) | `backend` | `3000` | Martin is a tile server able to generate and serve vector tiles on the fly from large PostGIS databases, PMTiles (local or remote), and MBTiles files, allowing multiple tile sources to be dynamically combined into one. |
 | [`matrix-synapse-with-postgresql`](./matrix-synapse-with-postgresql/README.md) | `messaging` | `8008` | Chat securely with your family, friends, community, or build great apps with Matrix! |
@@ -301,6 +310,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`minio`](./minio/README.md) | `storage` | `-` | MinIO is a high performance object storage server compatible with Amazon S3 APIs. |
 | [`minio-community-edition`](./minio-community-edition/README.md) | `storage` | `-` | MinIO is a high performance object storage server compatible with Amazon S3 APIs. |
 | [`mixpost`](./mixpost/README.md) | `analytics` | `80` | Mixpost is a robust and versatile social media management software, designed to streamline social media operations and enhance content marketing strategies. |
+| [`mongodb`](./mongodb/README.md) | `database` | `27017` | Docker Compose setup for [MongoDB](https://www.mongodb.com/) (`mongo:4.4`), tuned for a 1 GB RAM / 2 CPU core footprint with authentication enabled and its own `mongodb` Docker network. |
 | [`monica`](./monica/README.md) | `productivity` | `80` | Monica is an open-source personal relationship manager that helps you organize your social life. |
 | [`moodle`](./moodle/README.md) | `cms` | `8080` | Moodle is the world’s most customisable and trusted eLearning solution that empowers educators to improve our world. |
 | [`mosquitto`](./mosquitto/README.md) | `messaging` | `1883` | Mosquitto is lightweight and suitable for use on all devices, from low-power single-board computers to full servers. |
@@ -334,6 +344,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`obsidian-livesync`](./obsidian-livesync/README.md) | `storage` | `5984` | Self-hosted sync backend for Obsidian LiveSync plugin using CouchDB |
 | [`odoo`](./odoo/README.md) | `productivity` | `8069` | Odoo is a suite of open-source business apps that cover all your company needs. |
 | [`ollama-with-open-webui`](./ollama-with-open-webui/README.md) | `ai` | `-` | Ollama with Open Web UI integrates AI model deployment with a user-friendly interface. |
+| [`omniroute`](./omniroute/README.md) | `ai` | `20128` | Docker Compose setup for [OmniRoute](https://hub.docker.com/r/diegosouzapw/omniroute) (`diegosouzapw/omniroute:latest`), configured to connect to the shared `redis` container over the external `redis` Docker network. |
 | [`once-campfire`](./once-campfire/README.md) | `messaging` | `80` | Super simple group chat, without a subscription. |
 | [`onedev`](./onedev/README.md) | `git` | `6610` | Git server with CI/CD, kanban, and packages. Seamless integration. Unparalleled experience. |
 | [`onetimesecret`](./onetimesecret/README.md) | `security` | `3000` | Share sensitive information securely with self-destructing links that are only viewable once. |
@@ -343,8 +354,10 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`openobserve`](./openobserve/README.md) | `monitoring` | `5080` | Cloud-native observability platform for logs, metrics, traces, RUM, errors and session replays — a 140x cheaper alternative to Elasticsearch, Splunk and Datadog. |
 | [`openpanel`](./openpanel/README.md) | `analytics` | `3000` | Open source alternative to Mixpanel and Plausible for product analytics |
 | [`opensearch`](./opensearch/README.md) | `search` | `9200` | OpenSearch is an open-source search and analytics engine. |
+| [`openviking`](./openviking/README.md) | `ai` | `1933` | Docker Compose setup for [OpenViking](https://github.com/volcengine/OpenViking) (`ghcr.io/volcengine/openviking:latest`), including the server, VikingBot, web console UI, and optional MCP gateway. |
 | [`openwa`](./openwa/README.md) | `messaging` | `2785` | Free, open source, self-hosted WhatsApp API gateway with bundled dashboard. |
 | [`openwa-with-postgresql-and-redis`](./openwa-with-postgresql-and-redis/README.md) | `messaging` | `2785` | Production OpenWA with PostgreSQL, Redis, and bundled dashboard. |
+| [`openwebui`](./openwebui/README.md) | `ai` | `8080` | Docker Compose setup for [Open WebUI](https://docs.openwebui.com/) (`ghcr.io/open-webui/open-webui`), configured to connect to an OpenAI-compatible API endpoint with Ollama disabled. |
 | [`opnform`](./opnform/README.md) | `productivity` | `80` | OpnForm is an open-source form builder that lets you create beautiful forms and share them anywhere. It's super fast, you don't need to know how to code |
 | [`orangehrm`](./orangehrm/README.md) | `productivity` | `80` | OrangeHRM open source HR management software. |
 | [`orbit`](./orbit/README.md) | `productivity` | `8080` | Self-hosted workspace for teams with tasks, docs, chat, and an MCP server for AI clients. |
@@ -375,6 +388,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`pocketbase`](./pocketbase/README.md) | `backend` | `8080` | Open Source backend for your next SaaS and Mobile app in 1 file |
 | [`portabase`](./portabase/README.md) | `other` | `80` | Self-hosted database backup & monitoring platform |
 | [`portainer`](./portainer/README.md) | `devtools` | `9000` | Portainer is a lightweight management UI for Docker |
+| [`postgres`](./postgres/README.md) | `database` | `5432` | Docker Compose setup for [PostgreSQL](https://www.postgresql.org/) (`postgres:18.6`), tuned for a 1 GB RAM / 2 CPU core footprint with `pg_stat_statements` enabled and its own shared `postgres` Docker network. |
 | [`posthog`](./posthog/README.md) | `analytics` | `-` | The single platform to analyze, test, observe, and deploy new features |
 | [`postiz`](./postiz/README.md) | `analytics` | `5000` | Open source social media scheduling tool. |
 | [`prefect`](./prefect/README.md) | `automation` | `4200` | Prefect is an orchestration and observability platform that empowers developers to build and scale workflows quickly. |
@@ -384,6 +398,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`pterodactyl-panel`](./pterodactyl-panel/README.md) | `media` | `80` | Pterodactyl is a free, open-source game server management panel |
 | [`pterodactyl-with-wings`](./pterodactyl-with-wings/README.md) | `media` | `80` | Pterodactyl is a free, open-source game server management panel |
 | [`pydio-cells`](./pydio-cells/README.md) | `storage` | `8080` | High-performance large file sharing, native no-code automation, and a collaboration-centric architecture that simplifies access control without compromising security or compliance. |
+| [`qbit`](./qbit/README.md) | `media` | `8081` | Docker Compose setup for [qBittorrent with WebDAV](https://hub.docker.com/r/mhdzumair/qbittorrent-webdav) (`mhdzumair/qbittorrent-webdav:latest`) with persistent configuration and downloads directories. |
 | [`qbittorrent`](./qbittorrent/README.md) | `media` | `8080` | The qBittorrent project aims to provide an open-source software alternative to μTorrent. |
 | [`qdrant`](./qdrant/README.md) | `database` | `6333` | Qdrant is a vector similarity search engine that provides a production-ready service with a convenient API to store, search, and manage points (i.e. vectors) with an additional payload. |
 | [`rabbitmq`](./rabbitmq/README.md) | `messaging` | `15672` | With tens of thousands of users, RabbitMQ is one of the most popular open source message brokers. |
@@ -391,6 +406,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`rallly`](./rallly/README.md) | `productivity` | `3000` | Rallly is an open-source scheduling and collaboration tool designed to make organizing events and meetings easier. |
 | [`reactive-resume`](./reactive-resume/README.md) | `productivity` | `3000` | A one-of-a-kind resume builder that keeps your privacy in mind. |
 | [`readeck`](./readeck/README.md) | `productivity` | `8000` | Simple web application that lets you save the precious readable content of web pages you like and want to keep forever. |
+| [`redis`](./redis/README.md) | `database` | `6379` | Docker Compose setup for [Redis](https://redis.io/) (`redis:latest`) with persistent storage, a health check, and its own shared `redis` Docker network. |
 | [`redis-insight`](./redis-insight/README.md) | `database,observability,developer-tools` | `5540` | Redis Insight lets you do both GUI- and CLI-based interactions in a fully-featured desktop GUI client. |
 | [`redlib`](./redlib/README.md) | `productivity` | `8080` | An alternative private front-end to Reddit, with its origins in Libreddit. |
 | [`redmine`](./redmine/README.md) | `productivity` | `3000` | Redmine is a flexible project management web application. |
@@ -425,6 +441,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`statusnook`](./statusnook/README.md) | `monitoring` | `8000` | Effortlessly deploy a status page and start monitoring endpoints in minutes |
 | [`stirling-pdf`](./stirling-pdf/README.md) | `productivity` | `8080` | Stirling is a powerful web based PDF manipulation tool |
 | [`strapi`](./strapi/README.md) | `backend` | `1337` | Open-source headless CMS to build powerful APIs with built-in content management. |
+| [`stremio`](./stremio/README.md) | `media` | `11470` | Docker Compose setup for [Stremio Server](https://hub.docker.com/r/stremio/server) (`stremio/server:latest`) with persistent local state. |
 | [`supabase`](./supabase/README.md) | `backend` | `8000` | The open source Firebase alternative. |
 | [`superplane`](./superplane/README.md) | `automation` | `8000` | Open source factory for one-shot engineering |
 | [`superset-with-postgresql`](./superset-with-postgresql/README.md) | `analytics` | `8088` | Modern data exploration and visualization platform (unofficial community docker image) |
@@ -442,6 +459,7 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`trailbase`](./trailbase/README.md) | `backend` | `4000` | A blazingly fast Rust/SQLite/Wasmtime app server with type-safe APIs |
 | [`transmission`](./transmission/README.md) | `media` | `9091` | Fast, easy, and free BitTorrent client. |
 | [`trigger`](./trigger/README.md) | `automation` | `3000` | The open source background jobs platform for developers |
+| [`trilium`](./trilium/README.md) | `productivity` | `127` | Docker Compose setup for [TriliumNext Notes](https://github.com/TriliumNext/trilium) (`ghcr.io/triliumnext/trilium:latest`), bound to localhost for use behind a reverse proxy. |
 | [`triliumnext`](./triliumnext/README.md) | `productivity` | `8080` | Build your personal knowledge base with TriliumNext Notes. |
 | [`twenty`](./twenty/README.md) | `productivity` | `3000` | Twenty is a CRM designed to fit your unique business needs. |
 | [`typesense`](./typesense/README.md) | `search` | `8108` | Cutting-edge, in-memory search engine for mere mortals. Knowledge of rocket science optional. |
@@ -481,12 +499,3 @@ A curated collection of **404** production-ready **Docker Compose** setups and t
 | [`zep`](./zep/README.md) | `ai` | `8000` | Zep enhances your AI agent's knowledge through continuous learning from user interactions, enabling personalized experiences and improved accuracy. |
 | [`zero`](./zero/README.md) | `backend` | `4848` | Query-driven sync engine for TypeScript apps backed by Postgres. |
 | [`zipline`](./zipline/README.md) | `media` | `3000` | A ShareX/file upload server that is easy to use, packed with features, and with an easy setup! |
-
-## License
-
-This repository is licensed under the [MIT License](./LICENSE).
-
----
-
-**Topics & Keywords:** `docker` · `docker-compose` · `self-hosted` · `homelab` · `open-source` · `docker-templates` · `awesome-selfhosted` · `devops` · `containers` · `vps` · `self-hosting` · `automation` · `ai-agents` · `monitoring`
-
