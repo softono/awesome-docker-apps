@@ -1,0 +1,63 @@
+# Zep
+
+Zep enhances your AI agent's knowledge through continuous learning from user interactions, enabling personalized experiences and improved accuracy.
+
+- **Documentation**: https://help.getzep.com/concepts
+- **Category**: `ai`
+- **Tags**: lowcode, nocode, ai, llm, openai, anthropic, machine-learning, rag, agents, chatbot, api, team, bot, flows, memory
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh zep
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 zep
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd zep
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `postgres` | `ghcr.io/getzep/postgres:postgres-15` | `127.0.0.1:8000:8000` |
+| `nlp` | `ghcr.io/getzep/zep-nlp-server:0.4` | `-` |
+| `zep` | `ghcr.io/getzep/zep:0.27.2` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `OPENAI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `SERVICE_PASSWORD_AUTHSECRET` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `ZEP_SERVER_WEB_ENABLED` | `false` | Default: `false`. |
+| `EXTRACTORS_DOCUMENTS_EMBEDDINGS_SERVICE` | `openai` | Default: `openai`. |
+| `EXTRACTORS_DOCUMENTS_EMBEDDINGS_DIMENSIONS` | `1536` | Default: `1536`. |
+| `EXTRACTORS_MESSAGES_EMBEDDINGS_SERVICE` | `openai` | Default: `openai`. |
+| `EXTRACTORS_MESSAGES_EMBEDDINGS_DIMENSIONS` | `1536` | Default: `1536`. |
+| `EXTRACTORS_MESSAGES_SUMMARIZER_EMBEDDINGS_SERVICE` | `openai` | Default: `openai`. |
+| `EXTRACTORS_MESSAGES_SUMMARIZER_EMBEDDINGS_DIMENSIONS` | `1536` | Default: `1536`. |
+
+## Included Files
+
+- `config.yaml`
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

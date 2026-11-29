@@ -1,0 +1,58 @@
+# Forgejo With Runner
+
+Forgejo is a self-hosted lightweight software forge. Easy to install and low maintenance, it just does the job.
+
+- **Documentation**: https://forgejo.org/docs
+- **Category**: `git`
+- **Tags**: version control, collaboration, code, hosting, lightweight, runner, actions, cicd, ci
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh forgejo-with-runner
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 forgejo-with-runner
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd forgejo-with-runner
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `forgejo` | `codeberg.org/forgejo/forgejo:17` | `${FORGEJO_SSH_PORT:-22222}:22` |
+| `docker-in-docker` | `docker:29.9.3` | `-` |
+| `runner-register` | `data.forgejo.org/forgejo/runner:13.2.1` | `-` |
+| `runner` | `data.forgejo.org/forgejo/runner:13.2.1` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_FORGEJO` | `http://127.0.0.1:3000` | Public/local URL for the service. |
+| `FORGEJO__migrations__ALLOWED_DOMAINS` | ``(empty)`` | Required configuration value (set before starting). |
+| `FORGEJO__migrations__ALLOW_LOCALNETWORKS` | `false` | Default: `false`. |
+| `SERVICE_FQDN_FORGEJO` | `localhost` | Domain/hostname for the service. |
+| `FORGEJO_SSH_PORT` | `22222` | Default: `22222`. |
+| `SERVICE_HEX_64_RUNNER` | `generate_random_key:hex\|64` | Auto-generated 64-character hex key. |
+| `SERVICE_USER_ADMIN` | `admin` | Default username. |
+| `SERVICE_PASSWORD_ADMIN` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `FORGEJO_ADMIN_EMAIL` | `admin@example.com` | Default: `admin@example.com`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

@@ -1,0 +1,60 @@
+services:
+  chibisafe:
+    image: chibisafe/chibisafe:v6.7.0
+    environment:
+    - BASE_API_URL=http://chibisafe-server:8000
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - --quiet
+      - http://127.0.0.1:8001
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+  chibisafe-server:
+    image: chibisafe/chibisafe-server:v6.7.0
+    volumes:
+    - chibisafe-database:/app/database:rw
+    - chibisafe-uploads:/app/uploads:rw
+    - chibisafe-logs:/app/logs:rw
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - --quiet
+      - http://127.0.0.1:8000/api/health
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+  caddy:
+    image: caddy:2-alpine
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - --quiet
+      - http://127.0.0.1:80
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+    - chibisafe-uploads:/app/uploads:ro
+    - type: bind
+      source: ./Caddyfile
+      target: /etc/caddy/Caddyfile
+    restart: unless-stopped
+volumes:
+  chibisafe-database:
+  chibisafe-uploads:
+  chibisafe-logs:

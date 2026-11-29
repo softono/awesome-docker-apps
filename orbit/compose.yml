@@ -1,0 +1,26 @@
+services:
+  orbit:
+    image: ghcr.io/coollabsio/orbit:0.3.0
+    environment:
+    - ORBIT_ENV=production
+    - ORBIT_PUBLIC_ORIGIN=${SERVICE_URL_ORBIT}
+    - ORBIT_TRUSTED_PROXIES=${ORBIT_TRUSTED_PROXIES:-127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+    - ORBIT_APP_KEY=${SERVICE_REALBASE64_32_APPKEY}
+    volumes:
+    - orbit-data:/var/lib/orbit
+    - orbit-backups:/var/backups/orbit
+    stop_grace_period: 40s
+    healthcheck:
+      test:
+      - CMD
+      - /orbit
+      - healthcheck
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+volumes:
+  orbit-data:
+  orbit-backups:

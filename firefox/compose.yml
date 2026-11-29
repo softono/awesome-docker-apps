@@ -1,0 +1,20 @@
+services:
+  firefox:
+    image: jlesage/firefox:v26.09.1
+    volumes:
+    - firefox_config:/config
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:5800/
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:5800:5800
+volumes:
+  firefox_config:

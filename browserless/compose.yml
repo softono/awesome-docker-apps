@@ -1,0 +1,19 @@
+services:
+  browserless:
+    image: ghcr.io/browserless/chromium:v2.63.1
+    environment:
+    - TOKEN=$SERVICE_PASSWORD_BROWSERLESS
+    expose:
+    - 3000
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:3000/docs
+      interval: 2s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000

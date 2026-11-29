@@ -1,0 +1,26 @@
+services:
+  soju:
+    image: codeberg.org/emersion/soju:v0.11.1
+    volumes:
+    - soju-db:/db
+    - soju-uploads:/uploads
+    - soju-run:/run/soju
+    - type: bind
+      source: ./soju/config
+      target: /soju-config
+    networks:
+      default:
+        aliases:
+        - gamja-backend
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+  gamja:
+    image: codeberg.org/emersion/gamja:latest
+    depends_on:
+    - soju
+    restart: unless-stopped
+volumes:
+  soju-db:
+  soju-uploads:
+  soju-run:

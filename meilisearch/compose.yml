@@ -1,0 +1,23 @@
+services:
+  meilisearch:
+    image: getmeili/meilisearch:v1.57.0
+    environment:
+    - MEILI_NO_ANALYTICS=${MEILI_NO_ANALYTICS:-true}
+    - MEILI_ENV=${MEILI_ENV:-production}
+    - MEILI_MASTER_KEY=${SERVICE_PASSWORD_MEILISEARCH}
+    volumes:
+    - meilisearch-data:/meili_data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:7700/health
+      interval: 2s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:7700:7700
+volumes:
+  meilisearch-data:

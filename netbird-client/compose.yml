@@ -1,0 +1,34 @@
+services:
+  netbird-client:
+    image: netbirdio/netbird:0.83.1
+    network_mode: host
+    uts: host
+    environment:
+    - NB_SETUP_KEY=${NB_SETUP_KEY:?}
+    - NB_MANAGEMENT_URL=${NB_MANAGEMENT_URL:-https://api.netbird.io:443}
+    - NB_ENABLE_ROSENPASS=${NB_ENABLE_ROSENPASS:-false}
+    - NB_LAZY_CONN=${NB_LAZY_CONN:-off}
+    - NB_LOG_LEVEL=${NB_LOG_LEVEL:-info}
+    - NB_DISABLE_DNS=${NB_DISABLE_DNS:-false}
+    - NB_ALLOW_SERVER_SSH=${NB_ALLOW_SERVER_SSH:-false}
+    volumes:
+    - netbird-client:/var/lib/netbird
+    - /etc/os-release:/etc/os-release:ro
+    cap_add:
+    - NET_ADMIN
+    - SYS_ADMIN
+    - SYS_RESOURCE
+    healthcheck:
+      test:
+      - CMD
+      - netbird
+      - status
+      - --check
+      - ready
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+volumes:
+  netbird-client:

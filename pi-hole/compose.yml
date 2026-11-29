@@ -1,0 +1,19 @@
+services:
+  pihole:
+    image: pihole/pihole:2026.11.0
+    ports:
+    - ${PIHOLE_DNS_BIND_ADDRESS:-127.0.0.1}:53:53/tcp
+    - ${PIHOLE_DNS_BIND_ADDRESS:-127.0.0.1}:53:53/udp
+    environment:
+    - TZ=${TZ:-Europe/London}
+    - FTLCONF_webserver_api_password=${SERVICE_PASSWORD_PIHOLE}
+    - FTLCONF_dns_listeningMode=${FTLCONF_dns_listeningMode:-all}
+    - PIHOLE_DNS_BIND_ADDRESS=${PIHOLE_DNS_BIND_ADDRESS:-127.0.0.1}
+    volumes:
+    - pihole-data:/etc/pihole
+    cap_add:
+    - NET_ADMIN
+    - SYS_TIME
+    restart: unless-stopped
+volumes:
+  pihole-data:

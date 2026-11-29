@@ -1,0 +1,79 @@
+# Grist
+
+Grist is a modern relational spreadsheet. It combines the flexibility of a spreadsheet with the robustness of a database.
+
+- **Documentation**: https://support.getgrist.com/
+- **Category**: `productivity`
+- **Tags**: lowcode, nocode, spreadsheet, database, relational
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh grist
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 grist
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd grist
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `grist` | `gristlabs/grist:1.7.22` | `127.0.0.1:8484:8484` |
+| `postgres` | `postgres:16` | `-` |
+| `redis` | `redis:7` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_GRIST` | `http://127.0.0.1:8484` | Public/local URL for the service. |
+| `SERVICE_FQDN_GRIST` | `localhost` | Domain/hostname for the service. |
+| `TZ` | `UTC` | Default: `UTC`. |
+| `SUPPORT_ANON` | `false` | Default: `false`. |
+| `FORCE_LOGIN` | `true` | Default: `true`. |
+| `COOKIE_MAX_AGE` | `86400000` | Default: `86400000`. |
+| `PAGE_TITLE_SUFFIX` | ` - Suffix` | Default: ` - Suffix`. |
+| `HIDE_UI_ELEMENTS` | `billing,sendToDrive,supportGrist,multiAccounts,tutorials` | Default: `billing,sendToDrive,supportGrist,multiAccounts,tutorials`. |
+| `UI_FEATURES` | `helpCenter,billing,templates,createSite,multiSite,sendToDrive,tutorials,supportGrist` | Default: `helpCenter,billing,templates,createSite,multiSite,sendToDrive,tutorials,supportGrist`. |
+| `DEFAULT_EMAIL` | `?` | Default: `?`. |
+| `ORG_IN_PATH` | `true` | Default: `true`. |
+| `OIDC_IDP_SCOPES` | `openid profile email` | Default: `openid profile email`. |
+| `OIDC_IDP_SKIP_END_SESSION_ENDPOINT` | `false` | Default: `false`. |
+| `OIDC_IDP_ISSUER` | ``(empty)`` | Required configuration value (set before starting). |
+| `OIDC_IDP_CLIENT_ID` | ``(empty)`` | Required configuration value (set before starting). |
+| `OIDC_IDP_CLIENT_SECRET` | ``(empty)`` | Required configuration value (set before starting). |
+| `SERVICE_REALBASE64_128` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `HOME_INCLUDE_STATIC` | `true` | Default: `true`. |
+| `SANDBOX_FLAVOR` | `gvisor` | Default: `gvisor`. |
+| `ALLOWED_WEBHOOK_DOMAINS` | ``(empty)`` | Required configuration value (set before starting). |
+| `COMMENTS` | `true` | Default: `true`. |
+| `TYPEORM_TYPE` | `postgres` | Default: `postgres`. |
+| `POSTGRES_DATABASE` | `grist-db` | Default: `grist-db`. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `TYPEORM_HOST` | `postgres` | Default: `postgres`. |
+| `TYPEORM_PORT` | `5432` | Default: `5432`. |
+| `TYPEORM_LOGGING` | `false` | Default: `false`. |
+| `REDIS_URL` | `redis://redis:6379` | Default: `redis://redis:6379`. |
+| `FREE_COACHING_CALL_URL` | ``(empty)`` | Required configuration value (set before starting). |
+| `CONTACT_SUPPORT_URL` | ``(empty)`` | Required configuration value (set before starting). |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

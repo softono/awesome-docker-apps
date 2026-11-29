@@ -1,0 +1,31 @@
+services:
+  obsidian:
+    image: lscr.io/linuxserver/obsidian:1.15.1
+    environment:
+    - PUID=${PUID:-1000}
+    - PGID=${PGID:-1000}
+    - TZ=${TZ:-Etc/UTC}
+    - CUSTOM_USER=${SERVICE_USER_OBSIDIAN}
+    - PASSWORD=${SERVICE_PASSWORD_OBSIDIAN}
+    volumes:
+    - obsidian-config:/config
+    shm_size: 1gb
+    security_opt:
+    - seccomp=unconfined
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -s
+      - -o
+      - /dev/null
+      - http://127.0.0.1:3000/
+      interval: 5s
+      timeout: 20s
+      retries: 10
+      start_period: 90s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+volumes:
+  obsidian-config:

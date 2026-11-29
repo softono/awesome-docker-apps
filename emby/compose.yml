@@ -1,0 +1,27 @@
+services:
+  emby:
+    image: lscr.io/linuxserver/emby:4.10.2
+    environment:
+    - PUID=1000
+    - PGID=1000
+    - TZ=Europe/Madrid
+    volumes:
+    - emby-config:/config
+    - emby-tvshows:/tvshows
+    - emby-movies:/movies
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8096
+      interval: 2s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8096:8096
+volumes:
+  emby-config:
+  emby-tvshows:
+  emby-movies:

@@ -1,0 +1,28 @@
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.11.1
+    environment:
+    - TZ=${TZ:-UTC}
+    volumes:
+    - homeassistant-config:/config
+    - /run/dbus:/run/dbus:ro
+    - type: bind
+      source: ./configuration.yaml
+      target: /config/configuration.yaml
+    privileged: true
+    stop_grace_period: 60s
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:8123
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8123:8123
+volumes:
+  homeassistant-config:

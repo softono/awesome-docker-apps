@@ -1,0 +1,47 @@
+# Docuseal
+
+Document Signing for Everyone free forever for individuals, extensible for businesses and developers. Open Source Alternative to DocuSign, PandaDoc and more.
+
+- **Documentation**: https://www.docuseal.co/
+- **Category**: `productivity`
+- **Tags**: documentation
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh docuseal
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 docuseal
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd docuseal
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `docuseal` | `docuseal/docuseal:3.3.6` | `127.0.0.1:3000:3000` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_DOCUSEAL` | `http://127.0.0.1:3000` | Public/local URL for the service. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

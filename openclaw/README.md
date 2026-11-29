@@ -1,0 +1,83 @@
+# Openclaw
+
+AI-powered coding assistant with multi-provider support and browser automation.
+
+- **Documentation**: https://coolify.io/docs/services/openclaw
+- **Category**: `ai`
+- **Tags**: ai, coding, assistant, llm, anthropic, openai, automation
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh openclaw
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 openclaw
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd openclaw
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `openclaw` | `coollabsio/openclaw:2026.11.3` | `127.0.0.1:8080:8080` |
+| `browser` | `coollabsio/openclaw-browser:0.3.0` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `OPENAI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `OPENROUTER_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `GEMINI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `XAI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `GROQ_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `MISTRAL_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `CEREBRAS_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `VENICE_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `MOONSHOT_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `KIMI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `MINIMAX_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `ZAI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `AI_GATEWAY_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `OPENCODE_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `SYNTHETIC_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `COPILOT_GITHUB_TOKEN` | ``(empty)`` | Required configuration value (set before starting). |
+| `XIAOMI_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `OPENCLAW_PRIMARY_MODEL` | ``(empty)`` | Required configuration value (set before starting). |
+| `DEEPGRAM_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `AWS_ACCESS_KEY_ID` | ``(empty)`` | Required configuration value (set before starting). |
+| `AWS_SECRET_ACCESS_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `AWS_REGION` | `us-east-1` | Default: `us-east-1`. |
+| `AWS_SESSION_TOKEN` | ``(empty)`` | Required configuration value (set before starting). |
+| `BEDROCK_PROVIDER_FILTER` | `anthropic` | Default: `anthropic`. |
+| `OLLAMA_BASE_URL` | ``(empty)`` | Required configuration value (set before starting). |
+| `OPENCLAW_GATEWAY_BIND` | `loopback` | Default: `loopback`. |
+| `BROWSER_DEFAULT_PROFILE` | `openclaw` | Default: `openclaw`. |
+| `BROWSER_EVALUATE_ENABLED` | `true` | Default: `true`. |
+| `BROWSER_SNAPSHOT_MODE` | `efficient` | Default: `efficient`. |
+| `BROWSER_REMOTE_TIMEOUT_MS` | `1500` | Default: `1500`. |
+| `BROWSER_REMOTE_HANDSHAKE_TIMEOUT_MS` | `3000` | Default: `3000`. |
+| `HOOKS_ENABLED` | `false` | Default: `false`. |
+| `HOOKS_PATH` | `/hooks` | Default: `/hooks`. |
+| `MOONSHOT_BASE_URL` | `https://api.moonshot.ai/v1` | Default: `https://api.moonshot.ai/v1`. |
+| `KIMI_BASE_URL` | `https://api.moonshot.ai/anthropic` | Default: `https://api.moonshot.ai/anthropic`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

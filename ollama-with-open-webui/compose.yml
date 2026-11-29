@@ -1,0 +1,37 @@
+services:
+  ollama-api:
+    image: ollama/ollama:0.40.16
+    volumes:
+    - ollama:/root/.ollama
+    healthcheck:
+      test:
+      - CMD
+      - ollama
+      - list
+      interval: 5s
+      timeout: 30s
+      retries: 10
+    restart: unless-stopped
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:v0.13.3
+    volumes:
+    - open-webui:/app/backend/data
+    depends_on:
+    - ollama-api
+    environment:
+    - OLLAMA_BASE_URL=http://ollama-api:11434
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8080
+      interval: 5s
+      timeout: 30s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+volumes:
+  ollama:
+  open-webui:

@@ -1,0 +1,99 @@
+# Trigger
+
+The open source background jobs platform for developers
+
+- **Documentation**: https://trigger.dev/docs/self-hosting/overview
+- **Category**: `automation`
+- **Tags**: background-jobs, typescript, javascript, scheduling, workflows, automation, tasks, queues
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh trigger
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 trigger
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd trigger
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `trigger` | `ghcr.io/triggerdotdev/trigger.dev:v4.8.5` | `127.0.0.1:3000:3000` |
+| `supervisor` | `ghcr.io/triggerdotdev/supervisor:v4.8.5` | `-` |
+| `docker-proxy` | `tecnativa/docker-socket-proxy:v0.5.0` | `-` |
+| `postgresql` | `postgres:16-alpine` | `-` |
+| `redis` | `redis:7-alpine` | `-` |
+| `clickhouse` | `clickhouse/clickhouse-server:26.2` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_TRIGGER` | `http://127.0.0.1:3000` | Public/local URL for the service. |
+| `SERVICE_PASSWORD_64_SESSION` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `SERVICE_PASSWORD_64_MAGICLINK` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `SERVICE_PASSWORD_ENCRYPTIONKEY` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SERVICE_PASSWORD_64_WORKERSECRET` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `TRIGGER_WORKER_TOKEN` | `file:///home/node/shared/worker_token` | Default: `file:///home/node/shared/worker_token`. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `POSTGRES_DB` | `trigger-db` | Default: `trigger-db`. |
+| `DEV_OTEL_EXPORTER_OTLP_ENDPOINT` | ``(empty)`` | Optional configuration value. |
+| `DEPLOY_REGISTRY_HOST` | `ghcr.io` | Default: `ghcr.io`. |
+| `DEPLOY_REGISTRY_PROTOCOL` | `https` | Default: `https`. |
+| `DEPLOY_REGISTRY_NAMESPACE` | `trigger` | Default: `trigger`. |
+| `OBJECT_STORE_BASE_URL` | ``(empty)`` | Required configuration value (set before starting). |
+| `OBJECT_STORE_ACCESS_KEY_ID` | ``(empty)`` | Required configuration value (set before starting). |
+| `OBJECT_STORE_SECRET_ACCESS_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `SERVICE_USER_CLICKHOUSE` | `clickhouse` | Username for clickhouse. |
+| `SERVICE_PASSWORD_64_CLICKHOUSE` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `DEFAULT_ORG_EXECUTION_CONCURRENCY_LIMIT` | `300` | Default: `300`. |
+| `DEFAULT_ENV_EXECUTION_CONCURRENCY_LIMIT` | `100` | Default: `100`. |
+| `AUTH_GITHUB_CLIENT_ID` | ``(empty)`` | Optional configuration value. |
+| `AUTH_GITHUB_CLIENT_SECRET` | ``(empty)`` | Optional configuration value. |
+| `EMAIL_TRANSPORT` | `smtp` | Default: `smtp`. |
+| `RESEND_API_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `SMTP_HOST` | ``(empty)`` | Required configuration value (set before starting). |
+| `SMTP_PORT` | ``(empty)`` | Required configuration value (set before starting). |
+| `SMTP_USER` | ``(empty)`` | Required configuration value (set before starting). |
+| `SMTP_PASSWORD` | ``(empty)`` | Required configuration value (set before starting). |
+| `SMTP_SECURE` | ``(empty)`` | Required configuration value (set before starting). |
+| `FROM_EMAIL` | ``(empty)`` | Required configuration value (set before starting). |
+| `REPLY_TO_EMAIL` | ``(empty)`` | Required configuration value (set before starting). |
+| `WHITELISTED_EMAILS` | ``(empty)`` | Required configuration value (set before starting). |
+| `ADMIN_EMAILS` | ``(empty)`` | Required configuration value (set before starting). |
+| `INTERNAL_OTEL_TRACE_LOGGING_ENABLED` | `0` | Default: `0`. |
+| `TRIGGER_TELEMETRY_DISABLED` | `true` | Default: `true`. |
+| `TRIGGER_WORKLOAD_API_DOMAIN` | ``(empty)`` | Required configuration value (set before starting). |
+| `DOCKER_RUNNER_NETWORKS` | ``(empty)`` | Required configuration value (set before starting). |
+| `DOCKER_AUTOREMOVE_EXITED_CONTAINERS` | `1` | Default: `1`. |
+| `DEPLOY_REGISTRY_USERNAME` | ``(empty)`` | Required configuration value (set before starting). |
+| `DEPLOY_REGISTRY_PASSWORD` | ``(empty)`` | Required configuration value (set before starting). |
+| `SUPERVISOR_DEBUG` | `0` | Default: `0`. |
+| `POST` | `1` | Default: `1`. |
+| `CONTAINERS` | `1` | Default: `1`. |
+| `IMAGES` | `1` | Default: `1`. |
+| `INFO` | `1` | Default: `1`. |
+| `NETWORKS` | `1` | Default: `1`. |
+| `AUTH` | `1` | Default: `1`. |
+| `DISTRIBUTION` | `1` | Default: `1`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

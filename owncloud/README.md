@@ -1,0 +1,57 @@
+# Owncloud
+
+OwnCloud with Open Web UI integrates file management with a powerful, user-friendly interface.
+
+- **Documentation**: https://owncloud.com/docs-guides/
+- **Category**: `storage`
+- **Tags**: owncloud,file-management,open-web-ui,integration,cloud
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh owncloud
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 owncloud
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd owncloud
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `owncloud` | `owncloud/server:10.16.7` | `127.0.0.1:8080:8080` |
+| `mariadb` | `mariadb:13.0.2` | `-` |
+| `redis` | `redis:6` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_FQDN_OWNCLOUD` | `localhost` | Domain/hostname for the service. |
+| `DB_NAME` | `owncloud` | Default: `owncloud`. |
+| `SERVICE_USER_MARIADB` | `mariadb` | Username for mariadb. |
+| `SERVICE_PASSWORD_MARIADB` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SERVICE_USER_OWNCLOUD` | `admin` | Default username. |
+| `SERVICE_PASSWORD_OWNCLOUD` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `MYSQL_UTF8MB4` | `true` | Default: `true`. |
+| `REDIS_ENABLED` | `true` | Default: `true`. |
+| `SERVICE_PASSWORD_MARIADBROOT` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

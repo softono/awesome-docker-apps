@@ -1,0 +1,21 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+    environment:
+    - RABBITMQ_DEFAULT_USER=$SERVICE_USER_RABBITMQ
+    - RABBITMQ_DEFAULT_PASS=$SERVICE_PASSWORD_RABBITMQ
+    - PORT=${PORT:-5672}
+    ports:
+    - ${PORT}:5672
+    healthcheck:
+      test: rabbitmq-diagnostics -q check_port_connectivity
+      interval: 5s
+      timeout: 30s
+      retries: 20
+      start_period: 60s
+    volumes:
+    - rabbitmq-data:/var/lib/rabbitmq/
+    restart: unless-stopped
+volumes:
+  rabbitmq-data:

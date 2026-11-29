@@ -1,0 +1,12 @@
+services:
+  pocketbase:
+    image: ghcr.io/coollabsio/pocketbase:0.42.2
+    volumes:
+    - pocketbase-data:/app/pb_data
+    - pocketbase-hooks:/app/pb_hooks
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+volumes:
+  pocketbase-data:
+  pocketbase-hooks:

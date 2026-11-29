@@ -1,0 +1,47 @@
+services:
+  zipline:
+    image: ghcr.io/diced/zipline:4.8.3
+    environment:
+    - CORE_RETURN_HTTPS=${CORE_RETURN_HTTPS:-false}
+    - CORE_SECRET=${SERVICE_PASSWORD_64_ZIPLINE}
+    - DATABASE_URL=postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres/${POSTGRES_DB:-zipline-db}
+    - CORE_LOGGER=${CORE_LOGGER:-true}
+    volumes:
+    - zipline-uploads:/zipline/uploads
+    - zipline-public:/zipline/public
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:3000/auth/login
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+  postgres:
+    image: postgres:16-alpine
+    volumes:
+    - zipline-postgres-data:/var/lib/postgresql/data
+    environment:
+    - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - POSTGRES_DB=${POSTGRES_DB:-zipline-db}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  zipline-uploads:
+  zipline-public:
+  zipline-postgres-data:

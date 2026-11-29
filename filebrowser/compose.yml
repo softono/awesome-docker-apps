@@ -1,0 +1,17 @@
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.63.23
+    volumes:
+    - type: bind
+      source: ./srv
+      target: /srv
+    - type: bind
+      source: ./database.db
+      target: /database.db
+    - type: bind
+      source: ./filebrowser.json
+      target: /.filebrowser.json
+      read_only: true
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80

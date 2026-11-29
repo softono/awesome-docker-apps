@@ -1,0 +1,14 @@
+services:
+  esphome:
+    image: ghcr.io/esphome/esphome:2026.10.2
+    volumes:
+    - esp_config:/config
+    - /etc/localtime:/etc/localtime:ro
+    privileged: true
+    network_mode: host
+    environment:
+    - ESPHOME_USERNAME=${SERVICE_USER_ADMIN}
+    - ESPHOME_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+    restart: unless-stopped
+volumes:
+  esp_config:

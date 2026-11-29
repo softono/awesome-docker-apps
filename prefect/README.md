@@ -1,0 +1,59 @@
+# Prefect
+
+Prefect is an orchestration and observability platform that empowers developers to build and scale workflows quickly.
+
+- **Documentation**: https://www.prefect.io/
+- **Category**: `automation`
+- **Tags**: workflow, orchestration, data-pipeline, python, automation, data-processing, data-integration, etl
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh prefect
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 prefect
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd prefect
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `prefect` | `prefecthq/prefect:3-latest` | `127.0.0.1:4200:4200` |
+| `postgresql` | `postgres:16-alpine` | `-` |
+| `agent` | `prefecthq/prefect:3-python3.12` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_PREFECT` | `http://127.0.0.1:4200` | Public/local URL for the service. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `POSTGRES_DB` | `prefect` | Default: `prefect`. |
+| `SERVICE_PASSWORD_APIKEY` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `PREFECT_EXPERIMENTAL_WARN` | `false` | Default: `false`. |
+| `PREFECT_EXPERIMENTAL_ENABLE_SCHEDULE_CONCURRENCY` | `false` | Default: `false`. |
+| `PREFECT_RUNNER_SERVER_ENABLE` | `false` | Default: `false`. |
+| `DEFAULT_POOL_NAME` | `default` | Default: `default`. |
+| `DEFAULT_WORKER_NAME` | `worker1` | Default: `worker1`. |
+| `DEFAULT_POOL_LIMIT` | `1` | Default: `1`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

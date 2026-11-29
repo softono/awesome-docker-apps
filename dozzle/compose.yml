@@ -1,0 +1,17 @@
+services:
+  dozzle:
+    image: amir20/dozzle:v11.4.3
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - /dozzle
+      - healthcheck
+      interval: 3s
+      timeout: 30s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080

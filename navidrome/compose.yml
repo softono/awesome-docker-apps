@@ -1,0 +1,25 @@
+services:
+  navidrome:
+    image: deluan/navidrome:0.64.2
+    restart: unless-stopped
+    environment:
+    - ND_BASEURL=${SERVICE_URL_NAVIDROME}
+    - ND_SCANSCHEDULE=${ND_SCANSCHEDULE:-1h}
+    - ND_LOGLEVEL=${ND_LOGLEVEL:-info}
+    - ND_SESSIONTIMEOUT=${ND_SESSIONTIMEOUT:-24h}
+    - ND_ENABLEINSIGHTSCOLLECTOR=${ND_ENABLEINSIGHTSCOLLECTOR:-false}
+    volumes:
+    - ./data:/data
+    - ./music:/music:ro
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - --quiet
+      - http://127.0.0.1:4533/ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+    - 127.0.0.1:4533:4533

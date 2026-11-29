@@ -1,0 +1,19 @@
+services:
+  dbx:
+    image: t8y2/dbx:${DBX_VERSION:-0.6.75}
+    environment:
+    - DBX_PASSWORD=${SERVICE_PASSWORD_DBX}
+    volumes:
+    - dbx-data:/app/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c ':> /dev/tcp/127.0.0.1/4224' || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:4224:4224
+volumes:
+  dbx-data:

@@ -1,0 +1,69 @@
+# Buzz
+
+Self-hostable workspace where humans and AI agents collaborate on a Nostr relay you own.
+
+- **Documentation**: https://github.com/block/buzz
+- **Category**: `messaging`
+- **Tags**: buzz,chat,nostr,agents,ai,collaboration,relay,block
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh buzz
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 buzz
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd buzz
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `buzz` | `ghcr.io/block/buzz:${BUZZ_TAG:-0.3.0}` | `127.0.0.1:3000:3000` |
+| `postgres` | `postgres:17-alpine` | `-` |
+| `redis` | `redis:7-alpine` | `-` |
+| `minio` | `pgsty/silo:RELEASE.2026-10-15T00-00-00Z` | `-` |
+| `minio-init` | `pgsty/silo:RELEASE.2026-10-15T00-00-00Z` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `BUZZ_TAG` | `0.3.0` | Default: `0.3.0`. |
+| `SERVICE_FQDN_BUZZ` | `localhost` | Domain/hostname for the service. |
+| `SERVICE_URL_BUZZ` | `http://127.0.0.1:3000` | Public/local URL for the service. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `POSTGRES_DB` | `buzz` | Default: `buzz`. |
+| `SERVICE_PASSWORD_REDIS` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SERVICE_USER_MINIO` | `minio` | Username for minio. |
+| `SERVICE_PASSWORD_MINIO` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `BUZZ_S3_BUCKET` | `buzz-media` | Default: `buzz-media`. |
+| `SERVICE_HEX_64_RELAYKEY` | `generate_random_key:hex\|64` | Auto-generated 64-character hex key. |
+| `SERVICE_HEX_64_GITHMAC` | `generate_random_key:hex\|64` | Auto-generated 64-character hex key. |
+| `BUZZ_AUTO_MIGRATE` | `true` | Default: `true`. |
+| `BUZZ_GIT_CONFORMANCE_PROBE` | `true` | Default: `true`. |
+| `BUZZ_REQUIRE_AUTH_TOKEN` | `true` | Default: `true`. |
+| `BUZZ_REQUIRE_RELAY_MEMBERSHIP` | `false` | Default: `false`. |
+| `BUZZ_ALLOW_NIP_OA_AUTH` | `true` | Default: `true`. |
+| `RELAY_OWNER_PUBKEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `RUST_LOG` | `buzz_relay=info,buzz_db=info,buzz_auth=info,buzz_pubsub=info,tower_http=info` | Default: `buzz_relay=info,buzz_db=info,buzz_auth=info,buzz_pubsub=info,tower_http=info`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

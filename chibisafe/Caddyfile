@@ -1,0 +1,24 @@
+# chibisafe/Caddyfile
+# https://chibisafe.moe/guides/running-with-docker
+:80 {
+  route {
+    file_server * {
+        root /app/uploads
+        pass_thru
+    }
+    @api path /api/*
+    reverse_proxy @api http://chibisafe-server:8000 {
+        header_up Host {http.reverse_proxy.upstream.hostport}
+        header_up X-Real-IP {http.request.header.X-Real-IP}
+    }
+    @docs path /docs*
+    reverse_proxy @docs http://chibisafe-server:8000 {
+        header_up Host {http.reverse_proxy.upstream.hostport}
+        header_up X-Real-IP {http.request.header.X-Real-IP}
+    }
+    reverse_proxy http://chibisafe:8001 {
+        header_up Host {http.reverse_proxy.upstream.hostport}
+        header_up X-Real-IP {http.request.header.X-Real-IP}
+    }
+  }
+}

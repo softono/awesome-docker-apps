@@ -1,0 +1,20 @@
+services:
+  cyberchef:
+    image: ghcr.io/gchq/cyberchef:11.5.0
+    platform: linux/amd64
+    volumes:
+    - cyberchef-data:/app/data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8080
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+volumes:
+  cyberchef-data:

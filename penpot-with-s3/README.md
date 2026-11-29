@@ -1,0 +1,70 @@
+# Penpot With S3
+
+Penpot is the first Open Source design and prototyping platform for product teams.
+
+- **Documentation**: https://help.penpot.app/technical-guide/getting-started/#install-with-docker
+- **Category**: `productivity`
+- **Tags**: penpot,design,prototyping,figma,open,source
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh penpot-with-s3
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 penpot-with-s3
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd penpot-with-s3
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `frontend` | `penpotapp/frontend:2.19.1` | `127.0.0.1:8080:8080` |
+| `penpot-backend` | `penpotapp/backend:2.19.1` | `-` |
+| `penpot-exporter` | `penpotapp/exporter:2.19.1` | `-` |
+| `minio` | `pgsty/silo:RELEASE.2026-10-15T00-00-00Z` | `-` |
+| `minio-init` | `pgsty/silo:RELEASE.2026-10-15T00-00-00Z` | `-` |
+| `postgres` | `postgres:15` | `-` |
+| `penpot-valkey` | `valkey/valkey:8.1` | `-` |
+| `mailpit` | `axllent/mailpit:v1.33` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PENPOT_BACKEND_FLAGS` | `enable-login-with-password` | Default: `enable-login-with-password`. |
+| `SERVICE_REALBASE64_64_PENPOT` | `generate_random_key:base64\|64` | Auto-generated 64-byte base64 secret. |
+| `SERVICE_URL_FRONTEND_8080` | `http://127.0.0.1:8080` | Public/local URL for the service. |
+| `POSTGRES_DB` | `penpot` | Default: `penpot`. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `PENPOT_TELEMETRY_ENABLED` | `false` | Default: `false`. |
+| `SERVICE_USER_MINIO` | `minio` | Username for minio. |
+| `SERVICE_PASSWORD_MINIO` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `PENPOT_SMTP_DEFAULT_FROM` | `no-reply@example.com` | Default: `no-reply@example.com`. |
+| `PENPOT_SMTP_DEFAULT_REPLY_TO` | `no-reply@example.com` | Default: `no-reply@example.com`. |
+| `PENPOT_SMTP_HOST` | `mailpit` | Default: `mailpit`. |
+| `PENPOT_SMTP_PORT` | `1025` | Default: `1025`. |
+| `PENPOT_SMTP_USERNAME` | `penpot` | Default: `penpot`. |
+| `PENPOT_SMTP_PASSWORD` | `penpot` | Default: `penpot`. |
+| `PENPOT_SMTP_TLS` | `false` | Default: `false`. |
+| `PENPOT_SMTP_SSL` | `false` | Default: `false`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

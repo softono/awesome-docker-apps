@@ -1,0 +1,73 @@
+# Hi Events
+
+Open-source event management and ticketing platform.
+
+- **Documentation**: https://hi.events/docs
+- **Category**: `productivity`
+- **Tags**: events, ticketing, tickets, booking, conferences, concerts, event-management, eventbrite
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh hi-events
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 hi-events
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd hi-events
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `hi-events` | `daveearley/hi.events-all-in-one:v2.2.0` | `127.0.0.1:80:80` |
+| `postgres` | `postgres:17-alpine` | `-` |
+| `redis` | `redis:7-alpine` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `VITE_APP_NAME` | `Hi.Events` | Default: `Hi.Events`. |
+| `SERVICE_URL_HIEVENTS` | `http://127.0.0.1:80` | Public/local URL for the service. |
+| `STRIPE_PUBLIC_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `SERVICE_REALBASE64_APPKEY` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `SERVICE_REALBASE64_JWTSECRET` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `APP_DISABLE_REGISTRATION` | `false` | Default: `false`. |
+| `APP_SAAS_MODE_ENABLED` | `false` | Default: `false`. |
+| `APP_SAAS_STRIPE_APPLICATION_FEE_PERCENT` | `0` | Default: `0`. |
+| `APP_SAAS_STRIPE_APPLICATION_FEE_FIXED` | `0` | Default: `0`. |
+| `APP_EMAIL_LOGO_URL` | ``(empty)`` | Required configuration value (set before starting). |
+| `APP_EMAIL_LOGO_LINK_URL` | ``(empty)`` | Required configuration value (set before starting). |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `POSTGRES_DB` | `hi-events` | Default: `hi-events`. |
+| `SERVICE_PASSWORD_REDIS` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `MAIL_MAILER` | `log` | Default: `log`. |
+| `MAIL_HOST` | ``(empty)`` | Required configuration value (set before starting). |
+| `MAIL_PORT` | `587` | Default: `587`. |
+| `MAIL_USERNAME` | ``(empty)`` | Required configuration value (set before starting). |
+| `MAIL_PASSWORD` | ``(empty)`` | Required configuration value (set before starting). |
+| `MAIL_ENCRYPTION` | `tls` | Default: `tls`. |
+| `MAIL_FROM_ADDRESS` | `noreply@example.com` | Default: `noreply@example.com`. |
+| `MAIL_FROM_NAME` | `Hi.Events` | Default: `Hi.Events`. |
+| `STRIPE_SECRET_KEY` | ``(empty)`` | Required configuration value (set before starting). |
+| `STRIPE_WEBHOOK_SECRET` | ``(empty)`` | Required configuration value (set before starting). |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

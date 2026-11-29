@@ -1,0 +1,33 @@
+services:
+  cells:
+    image: pydio/cells:5.1
+    environment:
+    - CELLS_SITE_EXTERNAL=${SERVICE_URL_CELLS}
+    - CELLS_SITE_NO_TLS=1
+    volumes:
+    - cells_data:/var/cells
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+  mariadb:
+    image: mariadb:11
+    volumes:
+    - mysql_data:/var/lib/mysql
+    environment:
+    - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+    - MYSQL_DATABASE=${MYSQL_DATABASE:-cells}
+    - MYSQL_USER=${SERVICE_USER_MYSQL}
+    - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck.sh
+      - --connect
+      - --innodb_initialized
+      interval: 10s
+      timeout: 20s
+      retries: 5
+    restart: unless-stopped
+volumes:
+  cells_data:
+  mysql_data:

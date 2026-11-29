@@ -1,0 +1,67 @@
+# Wakapi
+
+A minimalist, self-hosted WakaTime-compatible backend for coding statistics
+
+- **Documentation**: https://wakapi.dev/
+- **Category**: `analytics`
+- **Tags**: productivity, self-hosted, developer-tools, time-tracker, wakatime, wakatime-api, coding-statistics, statistics, timetracking, analytics
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh wakapi
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 wakapi
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd wakapi
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `wakapi` | `ghcr.io/muety/wakapi:2.18.2` | `127.0.0.1:3000:3000` |
+| `postgres` | `postgres:17-alpine` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TIMEZONE` | `Europe/Berlin` | Default: `Europe/Berlin`. |
+| `WAKAPI_ENVIRONMENT` | `production` | Default: `production`. |
+| `SERVICE_BASE64_64_PASSWORDSALT` | `generate_random_key:base64\|64` | Auto-generated 64-byte base64 secret. |
+| `WAKAPI_SECURITY_EXPOSE_METRICS` | `false` | Default: `false`. |
+| `WAKAPI_DB_NAME` | `wakapi` | Default: `wakapi`. |
+| `SERVICE_USER_DATABASE` | `admin` | Default username. |
+| `SERVICE_PASSWORD_DATABASE` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `WAKAPI_DB_HOST` | `postgres` | Default: `postgres`. |
+| `WAKAPI_DB_PORT` | `5432` | Default: `5432`. |
+| `WAKAPI_MAIL_ENABLED` | `false` | Default: `false`. |
+| `WAKAPI_MAIL_SENDER` | ``(empty)`` | Required configuration value (set before starting). |
+| `WAKAPI_MAIL_SMTP_HOST` | ``(empty)`` | Required configuration value (set before starting). |
+| `WAKAPI_MAIL_SMTP_PORT` | `587` | Default: `587`. |
+| `WAKAPI_MAIL_SMTP_USERNAME` | ``(empty)`` | Required configuration value (set before starting). |
+| `WAKAPI_MAIL_SMTP_PASSWORD` | ``(empty)`` | Required configuration value (set before starting). |
+| `WAKAPI_MAIL_SMTP_TLS` | `true` | Default: `true`. |
+| `WAKAPI_ALLOW_SIGNUP` | `true` | Default: `true`. |
+| `WAKAPI_LEADERBOARD_ENABLED` | `true` | Default: `true`. |
+| `WAKAPI_DISABLE_FRONTPAGE` | `true` | Default: `true`. |
+| `WAKAPI_PUBLIC_URL` | ``(empty)`` | Required configuration value (set before starting). |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

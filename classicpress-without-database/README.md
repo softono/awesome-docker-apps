@@ -1,0 +1,41 @@
+# Classicpress Without Database
+
+A lightweight, stable, instantly familiar free open-source content management system, based on WordPress without the block editor (Gutenberg).
+
+- **Documentation**: https://www.classicpress.net/
+- **Category**: `cms`
+- **Tags**: cms, blog, content, management
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh classicpress-without-database
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 classicpress-without-database
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd classicpress-without-database
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `classicpress` | `classicpress/classicpress:2.7.4-php8.5-apache` | `127.0.0.1:80:80` |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

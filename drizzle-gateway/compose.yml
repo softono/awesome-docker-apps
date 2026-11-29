@@ -1,0 +1,13 @@
+services:
+  drizzle-gateway:
+    image: ghcr.io/drizzle-team/gateway:1.7.0
+    environment:
+    - STORE_PATH=/app
+    - MASTERPASS=$SERVICE_PASSWORD_DRIZZLE
+    volumes:
+    - drizzle-gateway-data:/app
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:4983:4983
+volumes:
+  drizzle-gateway-data:

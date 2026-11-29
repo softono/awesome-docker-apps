@@ -1,0 +1,20 @@
+services:
+  slash:
+    image: yourselfhosted/slash:0.5.3
+    volumes:
+    - slash-data:/var/opt/slash
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:5231
+      interval: 2s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:5231:5231
+volumes:
+  slash-data:

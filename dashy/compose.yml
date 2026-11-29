@@ -1,0 +1,21 @@
+services:
+  dashy:
+    image: lissy93/dashy:4.9.18
+    environment:
+    - PUID=1000
+    - PGID=1000
+    - TZ=${TIMEZONE:-UTC}
+    volumes:
+    - dashy-user-data:/app/user-data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1:8080/
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+volumes:
+  dashy-user-data:

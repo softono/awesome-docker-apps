@@ -1,0 +1,26 @@
+services:
+  couchdb:
+    image: couchdb:3.5.3
+    environment:
+    - COUCHDB_USER=${SERVICE_USER_COUCHDB}
+    - COUCHDB_PASSWORD=${SERVICE_PASSWORD_64_COUCHDB}
+    - MAX_DOCUMENT_SIZE=${MAX_DOCUMENT_SIZE:-52428800}
+    - MAX_HTTP_REQUEST_SIZE=${MAX_HTTP_REQUEST_SIZE:-67108864}
+    volumes:
+    - type: bind
+      source: ./local.ini
+      target: /opt/couchdb/etc/local.ini
+    - couchdb-data:/opt/couchdb/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f -u "$${COUCHDB_USER}:$${COUCHDB_PASSWORD}" http://localhost:5984/_up
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:5984:5984
+volumes:
+  couchdb-data:

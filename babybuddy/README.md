@@ -1,0 +1,41 @@
+# Babybuddy
+
+It helps parents track their baby's daily activities, growth, and health with ease.
+
+- **Documentation**: https://docs.baby-buddy.net
+- **Category**: `productivity`
+- **Tags**: baby, parents, health, growth, activities
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh babybuddy
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 babybuddy
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd babybuddy
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `babybuddy` | `lscr.io/linuxserver/babybuddy:2.11.0` | `127.0.0.1:8000:8000` |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

@@ -1,0 +1,20 @@
+services:
+  litequeen:
+    image: kivsegrob/lite-queen:latest
+    volumes:
+    - litequeen-data:/home/litequeen/data
+    - type: bind
+      source: ./databases
+      target: /srv
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c ':> /dev/tcp/127.0.0.1/8000' || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8000:8000
+volumes:
+  litequeen-data:
