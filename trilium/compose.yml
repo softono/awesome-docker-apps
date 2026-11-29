@@ -1,13 +1,13 @@
 services:
   trilium:
     image: ghcr.io/triliumnext/trilium:latest
-    container_name: notes
+    container_name: trilium
     env_file:
     - .env
     ports:
     - 127.0.0.1:${TRILIUM_PORT:-8080}:${TRILIUM_PORT:-8080}
     volumes:
-    - ./data:/home/node/trilium-data
+    - trilium_data:/home/node/trilium-data
     - /etc/localtime:/etc/localtime:ro
     environment:
       TZ: ${TZ:-UTC}
@@ -16,3 +16,5 @@ services:
       TRILIUM_NETWORK_CORSALLOWORIGIN: ${TRILIUM_PUBLIC_URL:-*}
       TRILIUM_GENERAL_INSTANCENAME: ${TRILIUM_INSTANCE_NAME:-My Trilium}
     restart: unless-stopped
+volumes:
+  trilium_data:
