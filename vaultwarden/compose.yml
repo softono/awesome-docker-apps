@@ -1,28 +1,32 @@
 services:
   vaultwarden:
-    image: vaultwarden/server:1.37.5
+    image: vaultwarden/server:latest-alpine
+    container_name: vaultwarden
+    ports:
+      - 127.0.0.1:${VAULTWARDEN_PORT:-8083}:8083
     environment:
-    - DOMAIN=${SERVICE_URL_VAULTWARDEN}
-    - DATABASE_URL=${VAULTWARDEN_DB_URL:-sqlite:///data/db.sqlite3}
-    - SIGNUPS_ALLOWED=${SIGNUP_ALLOWED:-true}
-    - ADMIN_TOKEN=${SERVICE_PASSWORD_64_ADMIN}
-    - IP_HEADER=X-Forwarded-For
-    - PUSH_ENABLED=${PUSH_ENABLED:-false}
-    - PUSH_INSTALLATION_ID=${PUSH_SERVICE_ID}
-    - PUSH_INSTALLATION_KEY=${PUSH_SERVICE_KEY}
+      - DOMAIN=${VAULTWARDEN_URL}
+      - ROCKET_PORT=8083
+      - ROCKET_ADDRESS=0.0.0.0
+      - DATABASE_URL=${VAULTWARDEN_DB_URL:-sqlite:///data/db.sqlite3}
+      - SIGNUPS_ALLOWED=${VAULTWARDEN_SIGNUP_ALLOWED:-true}
+      - ADMIN_TOKEN=${VAULTWARDEN_ADMIN_TOKEN}
+      - IP_HEADER=X-Forwarded-For
+      - PUSH_ENABLED=${PUSH_ENABLED:-false}
+      - PUSH_INSTALLATION_ID=${PUSH_SERVICE_ID}
+      - PUSH_INSTALLATION_KEY=${PUSH_SERVICE_KEY}
     volumes:
-    - vaultwarden-data:/data
+      - vaultwarden-data:/data
     healthcheck:
       test:
       - CMD
       - curl
       - -f
-      - http://127.0.0.1:80
+      - http://127.0.0.1:8083
       interval: 2s
       timeout: 10s
       retries: 15
     restart: unless-stopped
-    ports:
-    - 127.0.0.1:80:80
+    
 volumes:
   vaultwarden-data:

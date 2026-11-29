@@ -50,16 +50,17 @@ Download only this app's `compose.yml` and `.env.example` without cloning the en
 
 | Service | Image | Ports |
 | --- | --- | --- |
-| `vaultwarden` | `vaultwarden/server:1.37.5` | `127.0.0.1:80:80` |
+| `vaultwarden` | `vaultwarden/server:1.37.5` | `127.0.0.1:8083:8083` |
 
 ## Environment Variables (`.env`)
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `SERVICE_URL_VAULTWARDEN` | `http://127.0.0.1:80` | Public/local URL for the service. |
+| `VAULTWARDEN_URL` | `http://127.0.0.1:8083` | Public/local URL for the service. |
+| `VAULTWARDEN_PORT` | `8083` | Local port mapping. |
 | `VAULTWARDEN_DB_URL` | `sqlite:///data/db.sqlite3` | Default: `sqlite:///data/db.sqlite3`. |
-| `SIGNUP_ALLOWED` | `true` | Default: `true`. |
-| `SERVICE_PASSWORD_64_ADMIN` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `VAULTWARDEN_ADMIN_TOKEN` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `VAULTWARDEN_SIGNUP_ALLOWED` | `true` | Default: `true`. |
 | `PUSH_ENABLED` | `false` | Default: `false`. |
 | `PUSH_SERVICE_ID` | ``(empty)`` | Required configuration value (set before starting). |
 | `PUSH_SERVICE_KEY` | ``(empty)`` | Required configuration value (set before starting). |
