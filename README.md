@@ -1,11 +1,11 @@
-# Awesome Self-Hosted Docker Compose Templates (416 Ready-to-Deploy Apps)
+# Awesome Self-Hosted Docker Compose Templates (400+ Ready-to-Deploy Apps)
 
-A curated collection of **416** production-ready **Docker Compose** setups and templates for self-hosted, open-source applications. Deploy popular tools for AI & LLMs, analytics, automation, databases, DevTools, media streaming, monitoring, security, and productivity on your own VPS, homelab, or cloud server in minutes.
+A curated collection of **400+** production-ready **Docker Compose** setups and templates for self-hosted, open-source applications. Deploy popular tools for AI & LLMs, analytics, automation, databases, DevTools, media streaming, monitoring, security, and productivity on your own VPS, homelab, or cloud server in minutes.
 
 ## Why Use These Docker Compose Setups?
 
-- **416+ Ready-to-Use Stacks**: Pre-configured `compose.yml` and `.env.example` files for self-hosting open-source software without manual boilerplate.
-- **Automated Secret & Env Generation**: Cross-platform setup scripts (`setup.sh`, `setup.ps1`, `setup.bat`) automatically copy `.env.example` to `.env` and generate secure random secrets (`alnum`, `hex`, `base64`).
+- **400+ Ready-to-Use Stacks**: Pre-configured `compose.yml` and `.env.example` files for self-hosting open-source software without manual boilerplate.
+- **Automated Secret & Env Generation**: Cross-platform setup scripts (`setup.sh`, `setup.ps1`) automatically copy `.env.example` to `.env` and generate secure random secrets (`alnum`, `hex`, `base64`).
 - **Portable & Vendor-Neutral**: Standard Docker Compose v2 configurations that run anywhere—Linux, macOS, Windows, bare-metal servers, homelabs, or cloud VMs.
 - **Per-App Documentation**: Every directory includes its own `README.md` with configuration notes, ports, and environment variables.
 
@@ -26,11 +26,7 @@ A curated collection of **416** production-ready **Docker Compose** setups and t
 
 ## Getting Started
 
-You can either deploy a **single app** directly using `curl` (without cloning the entire repository) or **clone the full repository** to use the automated secret-generation scripts.
-
-### Method 1: Deploy a Single App (Using `curl`)
-
-Ideal if you only want to run one app without downloading all 416+ templates. Replace `<folder_name>` with any app folder from the [Available Setups](#available-setups-416) table (for example, `uptime-kuma` or `actualbudget`):
+Deploy any **single app** directly using `curl` without downloading all 400+ templates. Replace `<folder_name>` with any app folder from the [Available Setups](#available-setups-400) table (for example, `n8n` or `hermes`):
 
 1. **Create a directory and download the files**
    ```bash
@@ -40,10 +36,28 @@ Ideal if you only want to run one app without downloading all 416+ templates. Re
    ```
 
 2. **Create and configure `.env`**
+
+   **Option A: Automated (Recommended)** — Download and run the setup script to create `.env` and automatically generate secure random values for any `generate_random_key:<type>|<length>` placeholders (`alnum`, `hex`, or `base64`):
+
+   **Linux / macOS / Git Bash:**
+   ```bash
+   curl -fsSL -o setup.sh https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.sh
+   chmod +x setup.sh
+   ./setup.sh
+   ```
+
+   **Windows (PowerShell):**
+   ```powershell
+   curl.exe -fsSL -o setup.ps1 https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.ps1
+   .\setup.ps1
+   ```
+
+   **Option B: Manual** — Copy `.env.example` to `.env` and replace any `generate_random_key:<type>|<length>` placeholders (e.g. `generate_random_key:alnum|32`) manually (for example using `openssl rand -hex 16`):
    ```bash
    cp .env.example .env
    ```
-   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders (e.g. `generate_random_key:alnum|32`), replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+   Open `.env` and customize any domains, ports, or credentials as needed.
 
 3. **Start the containers**
    ```bash
@@ -55,63 +69,16 @@ Ideal if you only want to run one app without downloading all 416+ templates. Re
    docker compose down
    ```
 
----
-
-### Method 2: Clone the Full Repository (With Automated Setup Scripts)
-
-1. **Clone the Repository**
-   ```bash
-   git clone https://github.com/softono/awesome-docker-apps.git
-   cd awesome-docker-apps
-   ```
-
-2. **Initialize the Setup**
-   Use the provided setup script to copy `.env.example` to `.env` and automatically generate secure random keys for any `generate_random_key:<type>|<length>` values (`alnum`, `hex`, or `base64`):
-
-   **Linux / macOS / Git Bash:**
-   ```bash
-   ./scripts/setup.sh <folder_name>
-   ```
-
-   **Windows (PowerShell):**
-   ```powershell
-   .\scripts\setup.ps1 <folder_name>
-   ```
-
-   **Windows (Command Prompt):**
-   ```cmd
-   scripts\setup.bat <folder_name>
-   ```
-
-   Or copy `.env.example` to `.env` and edit it manually:
-   ```bash
-   cp <folder_name>/.env.example <folder_name>/.env
-   ```
-
-3. **Review Environment Variables**
-   Open `<folder_name>/.env` and customize any domains, ports, or credentials as needed.
-
-4. **Start the Containers**
-   ```bash
-   cd <folder_name>
-   docker compose up -d
-   ```
-
-5. **Stop the Containers**
-   ```bash
-   docker compose down
-   ```
-
 ## Useful Docker Compose Commands
 
 | Action | Command |
 | --- | --- |
 | View running containers | `docker compose ps` |
 | Stream container logs | `docker compose logs -f` |
-| Pull latest images & recreate | `docker compose pull && docker compose up -d` |
+| Restart and recreate | `docker compose up -d` |
 | Stop and remove containers (keep volumes) | `docker compose down` |
 
-## Available Setups (416)
+## Available Setups (400+)
 
 | App | Category | Port | Description |
 | --- | --- | --- | --- |

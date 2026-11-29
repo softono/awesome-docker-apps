@@ -3,30 +3,37 @@ param (
     [string]$FolderName
 )
 
-# Resolve repo root (parent of the scripts/ directory)
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$RepoRoot  = Split-Path -Parent $ScriptDir
+if (-not $FolderName -or $FolderName -eq ".") {
+    $TargetDir = (Get-Location).Path
+    $DisplayName = Split-Path -Leaf $TargetDir
+} else {
+    $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+    $RepoRoot  = Split-Path -Parent $ScriptDir
+    $DisplayName = $FolderName
 
-if (-not $FolderName) {
-    Write-Host "Usage: .\scripts\setup.ps1 <folder_name>"
-    exit 1
+    $PwdTarget = Join-Path (Get-Location).Path $FolderName
+    $RepoTarget = Join-Path $RepoRoot $FolderName
+
+    if (Test-Path -Path $PwdTarget -PathType Container) {
+        $TargetDir = $PwdTarget
+    } elseif (Test-Path -Path $RepoTarget -PathType Container) {
+        $TargetDir = $RepoTarget
+    } else {
+        Write-Host "Error: Folder '$FolderName' does not exist."
+        exit 1
+    }
 }
 
-if (-not (Test-Path -Path (Join-Path $RepoRoot $FolderName) -PathType Container)) {
-    Write-Host "Error: Folder '$FolderName' does not exist."
-    exit 1
-}
-
-$EnvExamplePath = Join-Path -Path $RepoRoot -ChildPath $FolderName | Join-Path -ChildPath ".env.example"
-$EnvPath        = Join-Path -Path $RepoRoot -ChildPath $FolderName | Join-Path -ChildPath ".env"
+$EnvExamplePath = Join-Path -Path $TargetDir -ChildPath ".env.example"
+$EnvPath        = Join-Path -Path $TargetDir -ChildPath ".env"
 
 if (-not (Test-Path -Path $EnvExamplePath -PathType Leaf)) {
-    Write-Host "No .env.example found in '$FolderName'. Nothing to configure."
+    Write-Host "No .env.example found in '$DisplayName'. Nothing to configure."
     exit 0
 }
 
 if (Test-Path -Path $EnvPath -PathType Leaf) {
-    Write-Host "Notice: .env already exists in '$FolderName'. Skipping to prevent overwriting."
+    Write-Host "Notice: .env already exists in '$DisplayName'. Skipping to prevent overwriting."
     exit 0
 }
 
@@ -96,4 +103,4 @@ foreach ($line in $lines) {
 $Utf8NoBomEncoding = New-Object System.Text.UTF8Encoding $False
 [System.IO.File]::WriteAllLines($EnvPath, $newLines, $Utf8NoBomEncoding)
 
-Write-Host "Setup Completed Successfully. Created .env in '$FolderName' with newly generated random keys."
+Write-Host "Setup Completed Successfully. Created .env in '$DisplayName' with newly generated random keys."

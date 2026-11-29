@@ -11,8 +11,6 @@ Docker Compose setup for [LiteLLM Proxy](https://docs.litellm.ai/) (`ghcr.io/ber
 
 ## Getting Started
 
-### Method 1: Deploy a Single App (Using `curl`)
-
 Download only this app's `compose.yml` and `.env.example` without cloning the entire repository:
 
 1. **Create a directory and download the files:**
@@ -23,38 +21,33 @@ Download only this app's `compose.yml` and `.env.example` without cloning the en
    ```
 
 2. **Configure `.env`:**
+
+   **Option A: Automated (Recommended)** — Download and run the setup script to create `.env` and automatically generate secure random values for any `generate_random_key:<type>|<length>` placeholders (`alnum`, `hex`, or `base64`):
+
+   **Linux / macOS / Git Bash:**
+   ```bash
+   curl -fsSL -o setup.sh https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.sh
+   chmod +x setup.sh
+   ./setup.sh
+   ```
+
+   **Windows (PowerShell):**
+   ```powershell
+   curl.exe -fsSL -o setup.ps1 https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.ps1
+   .\setup.ps1
+   ```
+
+   **Option B: Manual** — Copy `.env.example` to `.env` and replace any `generate_random_key:<type>|<length>` placeholders manually (for example using `openssl rand -hex 16`):
    ```bash
    cp .env.example .env
    ```
-   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders, replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+   Open `.env` and customize any domains, ports, or credentials as needed.
 
 3. **Start the service:**
    ```bash
    docker compose up -d
    ```
-
-### Method 2: Clone the Full Repository
-
-1. **Create the `litellm` database and user** in your running `postgres` container (once):
-   ```bash
-   docker exec -it postgres psql -U postgres -c "CREATE USER litellm_user WITH ENCRYPTED PASSWORD 'CHANGE_THIS_PASSWORD';"
-   docker exec -it postgres psql -U postgres -c "CREATE DATABASE litellm OWNER litellm_user;"
-   ```
-
-2. **Configure environment variables and `config.yaml`:**
-   From the repository root, run `scripts/setup.sh` to create `lightllm/.env` with generated `LITELLM_MASTER_KEY` and `UI_PASSWORD`, then update `DATABASE_URL` and `OPENAI_API_KEY` in `lightllm/.env` as well as `lightllm/config.yaml`:
-   ```bash
-   ./ lightllm
-   ```
-
-3. **Start the service:**
-   ```bash
-   cd lightllm
-   docker compose up -d
-   ```
-
-4. **Open LiteLLM:**
-   Visit `http://127.0.0.1:4000` (or `/ui` for the Admin UI) in your browser.
 
 ## Services
 

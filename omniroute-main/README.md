@@ -9,8 +9,6 @@ Docker Compose setup for [OmniRoute](https://hub.docker.com/r/diegosouzapw/omnir
 
 ## Getting Started
 
-### Method 1: Deploy a Single App (Using `curl`)
-
 Download only this app's `compose.yml` and `.env.example` without cloning the entire repository:
 
 1. **Create a directory and download the files:**
@@ -21,37 +19,33 @@ Download only this app's `compose.yml` and `.env.example` without cloning the en
    ```
 
 2. **Configure `.env`:**
+
+   **Option A: Automated (Recommended)** — Download and run the setup script to create `.env` and automatically generate secure random values for any `generate_random_key:<type>|<length>` placeholders (`alnum`, `hex`, or `base64`):
+
+   **Linux / macOS / Git Bash:**
+   ```bash
+   curl -fsSL -o setup.sh https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.sh
+   chmod +x setup.sh
+   ./setup.sh
+   ```
+
+   **Windows (PowerShell):**
+   ```powershell
+   curl.exe -fsSL -o setup.ps1 https://raw.githubusercontent.com/softono/awesome-docker-apps/main/scripts/setup.ps1
+   .\setup.ps1
+   ```
+
+   **Option B: Manual** — Copy `.env.example` to `.env` and replace any `generate_random_key:<type>|<length>` placeholders manually (for example using `openssl rand -hex 16`):
    ```bash
    cp .env.example .env
    ```
-   Open `.env` and customize domains, ports, or credentials. If the file contains any `generate_random_key:<type>|<length>` placeholders, replace them with your own secure random values (for example using `openssl rand -hex 16`).
+
+   Open `.env` and customize any domains, ports, or credentials as needed.
 
 3. **Start the service:**
    ```bash
    docker compose up -d
    ```
-
-### Method 2: Clone the Full Repository
-
-1. **Configure environment variables:**
-   From the repository root, run `scripts/setup.sh` to create `omniroute/.env` with a generated `INITIAL_PASSWORD`:
-   ```bash
-   ./scripts/setup.sh omniroute
-   ```
-   or
-   ```bash
-   cp .env.example .env
-   ```
-   copy the `.env.example` file to `.env` and edit it manually.
-
-2. **Start the service:**
-   ```bash
-   cd omniroute
-   docker compose up -d
-   ```
-
-3. **Open OmniRoute:**
-   Visit `http://127.0.0.1:20128` in your browser.
 
 ## Services
 

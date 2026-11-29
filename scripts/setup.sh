@@ -1,23 +1,24 @@
 #!/bin/bash
 
-# Resolve repo root (parent of the scripts/ directory)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(dirname "$SCRIPT_DIR")"
-cd "$REPO_ROOT" || exit 1
+if [ -z "$1" ] || [ "$1" = "." ]; then
+    TARGET_DIR="$(pwd)"
+    FOLDER="$(basename "$TARGET_DIR")"
+else
+    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+    FOLDER="$1"
 
-if [ -z "$1" ]; then
-    echo "Usage: $0 <folder_name>"
-    exit 1
+    if [ -d "$PWD/$FOLDER" ]; then
+        TARGET_DIR="$PWD/$FOLDER"
+    elif [ -d "$REPO_ROOT/$FOLDER" ]; then
+        TARGET_DIR="$REPO_ROOT/$FOLDER"
+    else
+        echo "Error: Folder '$FOLDER' does not exist."
+        exit 1
+    fi
 fi
 
-FOLDER="$1"
-
-if [ ! -d "$FOLDER" ]; then
-    echo "Error: Folder '$FOLDER' does not exist."
-    exit 1
-fi
-
-cd "$REPO_ROOT/$FOLDER" || exit 1
+cd "$TARGET_DIR" || exit 1
 
 if [ ! -f ".env.example" ]; then
     echo "No .env.example found in '$FOLDER'. Nothing to configure."
