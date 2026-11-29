@@ -1,0 +1,32 @@
+services:
+  nodebb:
+    image: ghcr.io/nodebb/nodebb:4.16.8
+    volumes:
+    - nodebb_build:/usr/src/app/build
+    - nodebb_uploads:/usr/src/app/public/uploads
+    - nodebb_config:/opt/config
+    command: "/bin/bash -c \" cat > /usr/src/app/setup.json <<EOL {\n    \\\"defaults\\\
+      \": {\n        \\\"postgres\\\": {\n            \\\"host\\\": \\\"postgres\\\
+      \",\n            \\\"port\\\": 5432,\n            \\\"database\\\": \\\"nodebb\\\
+      \",\n            \\\"username\\\": \\\"${SERVICE_USER_POSTGRES}\\\",\n     \
+      \       \\\"password\\\": \\\"${SERVICE_PASSWORD_POSTGRES}\\\"\n        }\n\
+      \    }\n} EOL && tini -- entrypoint.sh \"\n"
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c ':> /dev/tcp/127.0.0.1/4567' || exit 1
+      interval: 5s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:4567:4567
+    networks:
+    - postgres
+volumes:
+  nodebb_build: null
+  nodebb_uploads: null
+  nodebb_config: null
+networks:
+  postgres:
+    external: true

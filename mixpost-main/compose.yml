@@ -1,0 +1,70 @@
+services:
+  mixpost:
+    image: inovector/mixpost:v2.6.0
+    environment:
+    - APP_NAME=Mixpost
+    - APP_KEY=${SERVICE_BASE64_MIXPOST}
+    - APP_DEBUG=false
+    - APP_DOMAIN=${SERVICE_URL_MIXPOST}
+    - APP_URL=${SERVICE_URL_MIXPOST}
+    - DB_DATABASE=${MYSQL_DATABASE:-mixpost_db}
+    - DB_USERNAME=${SERVICE_USER_MYSQL}
+    - DB_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+    - SSL_EMAIL=${SSL_EMAIL:-user@example.com}
+    - ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+    volumes:
+    - mixpost-storage:/var/www/html/storage/app
+    - mixpost-logs:/var/www/html/storage/logs
+    - type: bind
+      source: ./etc/coolify-start.sh
+      target: /usr/local/bin/coolify-start.sh
+    entrypoint:
+    - /usr/local/bin/coolify-start.sh
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS -o /dev/null http://127.0.0.1/mixpost/login || exit 1
+      start_period: 60s
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    depends_on:
+    - mysql
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - default
+    - redis
+  mysql:
+    image: mysql/mysql-server:8.0
+    environment:
+    - MYSQL_DATABASE=${MYSQL_DATABASE:-mixpost_db}
+    - MYSQL_USER=${SERVICE_USER_MYSQL}
+    - MYSQL_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+    - MYSQL_ROOT_PASSWORD=${SERVICE_PASSWORD_MYSQLROOT}
+    volumes:
+    - mixpost-mysql:/var/lib/mysql
+    healthcheck:
+      test:
+      - CMD
+      - mysqladmin
+      - ping
+      - -h
+      - 127.0.0.1
+      - -uroot
+      - -p${SERVICE_PASSWORD_MYSQLROOT}
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+volumes:
+  mixpost-storage: null
+  mixpost-logs: null
+  mixpost-mysql: null
+networks:
+  redis:
+    external: true

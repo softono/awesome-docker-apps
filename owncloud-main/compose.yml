@@ -1,0 +1,38 @@
+services:
+  owncloud:
+    image: owncloud/server:10.16.7
+    environment:
+    - OWNCLOUD_DOMAIN=${SERVICE_FQDN_OWNCLOUD}
+    - OWNCLOUD_TRUSTED_DOMAINS=${SERVICE_FQDN_OWNCLOUD}
+    - OWNCLOUD_DB_TYPE=mysql
+    - OWNCLOUD_DB_HOST=mariadb
+    - OWNCLOUD_DB_NAME=${DB_NAME:-owncloud}
+    - OWNCLOUD_DB_USERNAME=${SERVICE_USER_MARIADB}
+    - OWNCLOUD_DB_PASSWORD=${SERVICE_PASSWORD_MARIADB}
+    - OWNCLOUD_ADMIN_USERNAME=${SERVICE_USER_OWNCLOUD}
+    - OWNCLOUD_ADMIN_PASSWORD=${SERVICE_PASSWORD_OWNCLOUD}
+    - OWNCLOUD_MYSQL_UTF8MB4=${MYSQL_UTF8MB4:-true}
+    - OWNCLOUD_REDIS_ENABLED=${REDIS_ENABLED:-true}
+    - OWNCLOUD_REDIS_HOST=redis
+    healthcheck:
+      test:
+      - CMD
+      - /usr/bin/healthcheck
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    volumes:
+    - owncloud-data:/mnt/data
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+    networks:
+    - mariadb
+    - redis
+volumes:
+  owncloud-data: null
+networks:
+  mariadb:
+    external: true
+  redis:
+    external: true

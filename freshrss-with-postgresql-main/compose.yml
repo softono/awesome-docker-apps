@@ -1,0 +1,30 @@
+services:
+  freshrss:
+    image: freshrss/freshrss:1.30.4
+    environment:
+    - CRON_MIN=${CRON_MIN:-1,31}
+    - POSTGRES_DB=${POSTGRESQL_DATABASE:-freshrss}
+    - POSTGRES_USER=${SERVICE_USER_POSTGRESQL}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRESQL}
+    - POSTGRES_HOST=postgres
+    volumes:
+    - freshrss-data:/var/www/FreshRSS/data
+    - freshrss-extensions:/var/www/FreshRSS/extensions
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - bash -c ':> /dev/tcp/127.0.0.1/80' || exit 1
+      interval: 5s
+      timeout: 20s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - postgres
+volumes:
+  freshrss-data: null
+  freshrss-extensions: null
+networks:
+  postgres:
+    external: true

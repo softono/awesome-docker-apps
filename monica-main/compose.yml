@@ -1,0 +1,63 @@
+services:
+  monica:
+    image: monica:4.1.2-apache
+    environment:
+    - APP_KEY=$SERVICE_BASE64_APPKEY
+    - HASH_SALT=$SERVICE_PASSWORD_64_HASHSALT
+    - APP_ENV=production
+    - APP_URL=$SERVICE_URL_MONICA
+    - APP_TRUSTED_PROXIES=*
+    - DB_CONNECTION=mysql
+    - DB_HOST=mariadb
+    - DB_PORT=3306
+    - DB_DATABASE=${MARIADB_DATABASE:-monica}
+    - DB_USERNAME=$SERVICE_USER_MARIADB
+    - DB_PASSWORD=$SERVICE_PASSWORD_MARIADB
+    - DB_USE_UTF8MB4=true
+    volumes:
+    - monica-storage:/var/www/html/storage
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1/
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - default
+    - mariadb
+  monica-cron:
+    image: monica:4.1.2-apache
+    command: cron.sh
+    environment:
+    - APP_KEY=$SERVICE_BASE64_APPKEY
+    - HASH_SALT=$SERVICE_PASSWORD_64_HASHSALT
+    - APP_ENV=production
+    - APP_URL=$SERVICE_URL_MONICA
+    - APP_TRUSTED_PROXIES=*
+    - DB_CONNECTION=mysql
+    - DB_HOST=mariadb
+    - DB_PORT=3306
+    - DB_DATABASE=${MARIADB_DATABASE:-monica}
+    - DB_USERNAME=$SERVICE_USER_MARIADB
+    - DB_PASSWORD=$SERVICE_PASSWORD_MARIADB
+    - DB_USE_UTF8MB4=true
+    volumes:
+    - monica-storage:/var/www/html/storage
+    depends_on:
+      monica:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+    - default
+    - mariadb
+volumes:
+  monica-storage: null
+networks:
+  mariadb:
+    external: true

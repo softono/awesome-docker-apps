@@ -1,0 +1,23 @@
+services:
+  nocobase:
+    image: nocobase/nocobase:2.2.46
+    environment:
+    - APP_KEY=${SERVICE_BASE64_64_APPKEY}
+    - DB_DIALECT=postgres
+    - DB_HOST=postgres
+    - DB_PORT=5432
+    - DB_DATABASE=${POSTGRES_DB:-nocobase-db}
+    - DB_USER=$SERVICE_USER_POSTGRES
+    - DB_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    volumes:
+    - nocobase-storage:/app/nocobase/storage
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:13000:13000
+    networks:
+    - postgres
+volumes:
+  nocobase-storage: null
+networks:
+  postgres:
+    external: true

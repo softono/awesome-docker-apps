@@ -1,0 +1,32 @@
+services:
+  mattermost:
+    image: mattermost/mattermost-team-edition:10.11.26
+    platform: linux/amd64
+    volumes:
+    - mattermost-data-config:/mattermost/config:rw
+    - mattermost-data-data:/mattermost/data:rw
+    - mattermost-data-logs:/mattermost/logs:rw
+    - mattermost-data-plugins:/mattermost/plugins:rw
+    - mattermost-data-client-plugins:/mattermost/client/plugins:rw
+    - mattermost-data-bleve-indexes:/mattermost/bleve-indexes:rw
+    environment:
+    - MM_SERVICESETTINGS_SITEURL=${SERVICE_URL_MATTERMOST}
+    - TZ=${TZ:-UTC}
+    - MM_SQLSETTINGS_DRIVERNAME=postgres
+    - MM_SQLSETTINGS_DATASOURCE=postgres://$SERVICE_USER_POSTGRES:$SERVICE_PASSWORD_POSTGRES@postgres:5432/$POSTGRES_DB?sslmode=disable&connect_timeout=10
+    - MM_BLEVESETTINGS_INDEXDIR=/mattermost/bleve-indexes
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8065:8065
+    networks:
+    - postgres
+volumes:
+  mattermost-data-config: null
+  mattermost-data-data: null
+  mattermost-data-logs: null
+  mattermost-data-plugins: null
+  mattermost-data-client-plugins: null
+  mattermost-data-bleve-indexes: null
+networks:
+  postgres:
+    external: true

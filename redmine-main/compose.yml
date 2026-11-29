@@ -1,0 +1,35 @@
+services:
+  redmine:
+    image: redmine:7-alpine
+    environment:
+    - SECRET_KEY_BASE=${SERVICE_PASSWORD_64_REDMINE}
+    - REDMINE_DB_POSTGRES=postgres
+    - REDMINE_DB_PORT=5432
+    - REDMINE_DB_USERNAME=${SERVICE_USER_POSTGRES}
+    - REDMINE_DB_PASSWORD=${SERVICE_PASSWORD_64_POSTGRES}
+    - REDMINE_DB_DATABASE=${POSTGRES_DATABASE:-redmine-db}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1:3000/
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+    - redmine-config:/usr/src/redmine/config
+    - redmine-files:/usr/src/redmine/files
+    - redmine-themes:/usr/src/redmine/themes
+    - redmine-plugins:/usr/src/redmine/plugins
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - postgres
+volumes:
+  redmine-config: null
+  redmine-files: null
+  redmine-themes: null
+  redmine-plugins: null
+networks:
+  postgres:
+    external: true

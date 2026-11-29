@@ -1,0 +1,31 @@
+services:
+  odoo:
+    image: odoo:20
+    command: --proxy-mode
+    environment:
+    - HOST=postgres
+    - USER=$SERVICE_USER_POSTGRES
+    - PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    volumes:
+    - odoo-web-data:/var/lib/odoo
+    - odoo-extra-addons:/mnt/extra-addons
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8069
+      interval: 2s
+      timeout: 10s
+      retries: 30
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8069:8069
+    networks:
+    - postgres
+volumes:
+  odoo-web-data: null
+  odoo-extra-addons: null
+networks:
+  postgres:
+    external: true

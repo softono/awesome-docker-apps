@@ -1,0 +1,23 @@
+services:
+  neon-proxy:
+    image: ghcr.io/neondatabase/wsproxy:latest
+    environment:
+    - APPEND_PORT=postgres:5432
+    - ALLOW_ADDR_REGEX=.*
+    - LOG_TRAFFIC=false
+    - LOG_CONN_INFO=true
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - nc -z 127.0.0.1 80
+      interval: 5s
+      timeout: 2s
+      retries: 20
+    ports:
+    - 127.0.0.1:2112:2112
+    networks:
+    - postgres
+networks:
+  postgres:
+    external: true

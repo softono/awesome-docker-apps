@@ -1,0 +1,316 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:23.11.2.11-alpine
+    volumes:
+    - type: bind
+      source: ./idl/events_dead_letter_queue.json
+      target: /idl/events_dead_letter_queue.json
+    - type: bind
+      source: ./idl/events_json.json
+      target: /idl/events_json.json
+    - type: bind
+      source: ./idl/groups.json
+      target: /idl/groups.json
+    - type: bind
+      source: ./idl/idl.md
+      target: /idl/idl.md
+    - type: bind
+      source: ./idl/person.json
+      target: /idl/person.json
+    - type: bind
+      source: ./idl/person_distinct_id.json
+      target: /idl/person_distinct_id.json
+    - type: bind
+      source: ./idl/person_distinct_id2.json
+      target: /idl/person_distinct_id2.json
+    - type: bind
+      source: ./idl/plugin_log_entries.json
+      target: /idl/plugin_log_entries.json
+    - type: bind
+      source: ./docker/clickhouse/docker-entrypoint-initdb.d/init-db.sh
+      target: /docker-entrypoint-initdb.d/init-db.sh
+    - type: bind
+      source: ./docker/clickhouse/config.xml
+      target: /etc/clickhouse-server/config.xml
+    - type: bind
+      source: ./docker/clickhouse/users.xml
+      target: /etc/clickhouse-server/users.xml
+    - clickhouse-data:/var/lib/clickhouse
+    depends_on:
+    - kafka
+    - zookeeper
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  zookeeper:
+    image: zookeeper:3.7.0
+    volumes:
+    - zookeeper-datalog:/datalog
+    - zookeeper-data:/data
+    - zookeeper-logs:/logs
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  kafka:
+    image: ghcr.io/posthog/kafka-container:v2.8.2
+    depends_on:
+    - zookeeper
+    environment:
+    - KAFKA_BROKER_ID=1001
+    - KAFKA_CFG_RESERVED_BROKER_MAX_ID=1001
+    - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+    - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092
+    - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper:2181
+    - ALLOW_PLAINTEXT_LISTENER=yes
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  object_storage:
+    image: pgsty/silo:RELEASE.2026-10-15T00-00-00Z
+    environment:
+    - MINIO_ROOT_USER=$SERVICE_USER_MINIO
+    - MINIO_ROOT_PASSWORD=$SERVICE_PASSWORD_MINIO
+    entrypoint: sh
+    command: -c 'mkdir -p /data/posthog && silo server --address ":9000" --console-address
+      ":9001" /data'
+    volumes:
+    - object_storage:/data
+    healthcheck:
+      test:
+      - CMD
+      - mc
+      - ready
+      - local
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  maildev:
+    image: maildev/maildev:2.0.5
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  flower:
+    image: mher/flower:2.0.0
+    environment:
+      FLOWER_PORT: 5555
+      CELERY_BROKER_URL: redis://redis:6379
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  web:
+    image: posthog/posthog:latest
+    command: /compose/start
+    volumes:
+    - type: bind
+      source: ./compose/start
+      target: /compose/start
+    - type: bind
+      source: ./compose/wait
+      target: /compose/wait
+    environment:
+    - OPT_OUT_CAPTURING=true
+    - DISABLE_SECURE_SSL_REDIRECT=true
+    - IS_BEHIND_PROXY=true
+    - TRUST_ALL_PROXIES=true
+    - DATABASE_URL=postgres://posthog:$SERVICE_PASSWORD_POSTGRES@postgres:5432/posthog
+    - CLICKHOUSE_HOST=clickhouse
+    - CLICKHOUSE_DATABASE=posthog
+    - CLICKHOUSE_SECURE=false
+    - CLICKHOUSE_VERIFY=false
+    - KAFKA_HOSTS=kafka
+    - REDIS_URL=redis://redis:6379/
+    - PGHOST=postgres
+    - PGUSER=posthog
+    - PGPASSWORD=$SERVICE_PASSWORD_POSTGRES
+    - DEPLOYMENT=hobby
+    - SITE_URL=$SERVICE_URL_WEB
+    - SECRET_KEY=$SERVICE_BASE64_64_SECRETKEY
+    - ENCRYPTION_SALT_KEYS=${SERVICE_ENCRYPTION_SALT_KEYS:-00beef0000beef0000beef0000beef00}
+    depends_on:
+    - clickhouse
+    - kafka
+    - object_storage
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8000:8000
+    networks:
+    - default
+    - postgres
+    - redis
+  worker:
+    image: posthog/posthog:latest
+    command: ./bin/docker-worker-celery --with-scheduler
+    environment:
+    - OPT_OUT_CAPTURING=true
+    - DISABLE_SECURE_SSL_REDIRECT=true
+    - IS_BEHIND_PROXY=true
+    - TRUST_ALL_PROXIES=true
+    - DATABASE_URL=postgres://posthog:$SERVICE_PASSWORD_POSTGRES@postgres:5432/posthog
+    - CLICKHOUSE_HOST=clickhouse
+    - CLICKHOUSE_DATABASE=posthog
+    - CLICKHOUSE_SECURE=false
+    - CLICKHOUSE_VERIFY=false
+    - KAFKA_HOSTS=kafka
+    - REDIS_URL=redis://redis:6379/
+    - PGHOST=postgres
+    - PGUSER=posthog
+    - PGPASSWORD=$SERVICE_PASSWORD_POSTGRES
+    - DEPLOYMENT=hobby
+    - SITE_URL=$SERVICE_URL_WEB
+    - SECRET_KEY=$SERVICE_BASE64_64_SECRETKEY
+    - ENCRYPTION_SALT_KEYS=${SERVICE_ENCRYPTION_SALT_KEYS:-00beef0000beef0000beef0000beef00}
+    depends_on:
+    - clickhouse
+    - kafka
+    - object_storage
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  plugins:
+    image: posthog/posthog:latest
+    command: ./bin/plugin-server --no-restart-loop
+    environment:
+    - DATABASE_URL=postgres://posthog:$SERVICE_PASSWORD_POSTGRES@postgres:5432/posthog
+    - KAFKA_HOSTS=kafka:9092
+    - REDIS_URL=redis://redis:6379/
+    - CLICKHOUSE_HOST=clickhouse
+    - CLICKHOUSE_DATABASE=posthog
+    - CLICKHOUSE_SECURE=false
+    - CLICKHOUSE_VERIFY=false
+    - SITE_URL=$SERVICE_URL_WEB
+    - SECRET_KEY=$SERVICE_BASE64_64_SECRETKEY
+    - ENCRYPTION_SALT_KEYS=${SERVICE_ENCRYPTION_SALT_KEYS:-00beef0000beef0000beef0000beef00}
+    depends_on:
+    - clickhouse
+    - kafka
+    - object_storage
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  elasticsearch:
+    image: elasticsearch:7.16.2
+    environment:
+    - cluster.routing.allocation.disk.threshold_enabled=true
+    - cluster.routing.allocation.disk.watermark.low=512mb
+    - cluster.routing.allocation.disk.watermark.high=256mb
+    - cluster.routing.allocation.disk.watermark.flood_stage=128mb
+    - discovery.type=single-node
+    - ES_JAVA_OPTS=-Xms256m -Xmx256m
+    - xpack.security.enabled=false
+    volumes:
+    - elasticsearch-data:/var/lib/elasticsearch/data
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  temporal:
+    image: temporalio/auto-setup:1.20.0
+    environment:
+    - DB=postgresql
+    - DB_PORT=5432
+    - POSTGRES_USER=posthog
+    - POSTGRES_PWD=$SERVICE_PASSWORD_POSTGRES
+    - POSTGRES_SEEDS=postgres
+    - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+    - ENABLE_ES=true
+    - ES_SEEDS=elasticsearch
+    - ES_VERSION=v7
+    - ENABLE_ES=false
+    volumes:
+    - type: bind
+      source: ./docker/temporal/dynamicconfig/development-sql.yaml
+      target: /etc/temporal/config/dynamicconfig/development-sql.yaml
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  temporal-admin-tools:
+    image: temporalio/admin-tools:1.20.0
+    depends_on:
+    - temporal
+    environment:
+    - TEMPORAL_CLI_ADDRESS=temporal:7233
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  temporal-ui:
+    image: temporalio/ui:2.10.3
+    depends_on:
+    - temporal
+    environment:
+    - TEMPORAL_ADDRESS=temporal:7233
+    - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  temporal-django-worker:
+    image: posthog/posthog:latest
+    command: ./bin/temporal-django-worker
+    environment:
+    - DISABLE_SECURE_SSL_REDIRECT=true
+    - IS_BEHIND_PROXY=true
+    - TRUST_ALL_PROXIES=true
+    - DATABASE_URL=postgres://posthog:$SERVICE_PASSWORD_POSTGRES@postgres:5432/posthog
+    - CLICKHOUSE_HOST=clickhouse
+    - CLICKHOUSE_DATABASE=posthog
+    - CLICKHOUSE_SECURE=false
+    - CLICKHOUSE_VERIFY=false
+    - KAFKA_HOSTS=kafka
+    - REDIS_URL=redis://redis:6379/
+    - PGHOST=postgres
+    - PGUSER=posthog
+    - PGPASSWORD=$SERVICE_PASSWORD_POSTGRES
+    - DEPLOYMENT=hobby
+    - SITE_URL=$SERVICE_URL_WEB
+    - SECRET_KEY=$SERVICE_BASE64_64_SECRETKEY
+    - ENCRYPTION_SALT_KEYS=${SERVICE_ENCRYPTION_SALT_KEYS:-00beef0000beef0000beef0000beef00}
+    - TEMPORAL_HOST=temporal
+    depends_on:
+    - clickhouse
+    - kafka
+    - object_storage
+    - temporal
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+volumes:
+  clickhouse-data: null
+  zookeeper-datalog: null
+  zookeeper-data: null
+  zookeeper-logs: null
+  object_storage: null
+  elasticsearch-data: null
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

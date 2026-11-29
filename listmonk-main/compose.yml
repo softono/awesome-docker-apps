@@ -1,0 +1,47 @@
+services:
+  listmonk:
+    image: listmonk/listmonk:v6.2.0
+    environment:
+    - LISTMONK_app__address=0.0.0.0:9000
+    - LISTMONK_db__host=postgres
+    - LISTMONK_db__database=listmonk
+    - LISTMONK_db__user=$SERVICE_USER_POSTGRES
+    - LISTMONK_db__password=$SERVICE_PASSWORD_POSTGRES
+    - LISTMONK_db__port=5432
+    - TZ=Etc/UTC
+    volumes:
+    - listmonk-data:/listmonk/uploads
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:9000
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:9000:9000
+    networks:
+    - default
+    - postgres
+  listmonk-initial-database-setup:
+    image: listmonk/listmonk:v6.2.0
+    command: ./listmonk --install --yes --idempotent
+    restart: 'no'
+    environment:
+    - LISTMONK_db__host=postgres
+    - LISTMONK_db__database=listmonk
+    - LISTMONK_db__user=$SERVICE_USER_POSTGRES
+    - LISTMONK_db__password=$SERVICE_PASSWORD_POSTGRES
+    - LISTMONK_db__port=5432
+    networks:
+    - default
+    - postgres
+volumes:
+  listmonk-data: null
+networks:
+  postgres:
+    external: true

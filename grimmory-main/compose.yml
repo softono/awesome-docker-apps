@@ -1,0 +1,32 @@
+services:
+  grimmory:
+    image: grimmory/grimmory:v3.5.0
+    environment:
+    - USER_ID=${GRIMMORY_USER_ID:-0}
+    - GROUP_ID=${GRIMMORY_GROUP_ID:-0}
+    - TZ=${TZ:-UTC}
+    - DATABASE_URL=jdbc:mariadb://mariadb:3306/${MARIADB_DATABASE:-grimmory-db}
+    - DATABASE_USERNAME=${SERVICE_USER_MARIADB}
+    - DATABASE_PASSWORD=${SERVICE_PASSWORD_MARIADB}
+    - BOOKLORE_PORT=80
+    volumes:
+    - grimmory-data:/app/data
+    - grimmory-books:/books
+    - grimmory-bookdrop:/bookdrop
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  grimmory-data: null
+  grimmory-books: null
+  grimmory-bookdrop: null
+networks:
+  mariadb:
+    external: true

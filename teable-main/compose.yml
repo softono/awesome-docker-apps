@@ -1,0 +1,45 @@
+services:
+  teable:
+    image: ghcr.io/teableio/teable:release.2026-11-13T02-21-01Z.3890
+    volumes:
+    - teable_data:/app/.assets:rw
+    environment:
+    - PUBLIC_ORIGIN=${SERVICE_URL_TEABLE}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - SECRET_KEY=${SERVICE_PASSWORD_64_SECRET}
+    - TZ=${TIMEZONE}
+    - PRISMA_DATABASE_URL=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:${POSTGRES_PORT}/${POSTGRES_DB}
+    - NEXT_ENV_IMAGES_ALL_REMOTE=true
+    - PORT=3000
+    - REDIS_PASSWORD=${SERVICE_PASSWORD_REDIS}
+    - BACKEND_CACHE_PROVIDER=redis
+    - BACKEND_CACHE_REDIS_URI=redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379/0
+    - BACKEND_MAIL_HOST=${BACKEND_MAIL_HOST}
+    - BACKEND_MAIL_PORT=${BACKEND_MAIL_PORT}
+    - BACKEND_MAIL_SECURE=${BACKEND_MAIL_SECURE}
+    - BACKEND_MAIL_SENDER=${BACKEND_MAIL_SENDER}
+    - BACKEND_MAIL_SENDER_NAME=${BACKEND_MAIL_SENDER_NAME}
+    - BACKEND_MAIL_AUTH_USER=${BACKEND_MAIL_AUTH_USER}
+    - BACKEND_MAIL_AUTH_PASS=${BACKEND_MAIL_AUTH_PASS}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:3000
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - postgres
+    - redis
+volumes:
+  teable_data: null
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

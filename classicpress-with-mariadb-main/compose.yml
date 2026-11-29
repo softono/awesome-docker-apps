@@ -1,0 +1,29 @@
+services:
+  classicpress:
+    image: classicpress/classicpress:2.7.4-php8.5-apache
+    volumes:
+    - classicpress-files:/var/www/html
+    environment:
+    - CLASSICPRESS_DB_HOST=mariadb
+    - CLASSICPRESS_DB_USER=$SERVICE_USER_CLASSICPRESS
+    - CLASSICPRESS_DB_PASSWORD=$SERVICE_PASSWORD_CLASSICPRESS
+    - CLASSICPRESS_DB_NAME=classicpress
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1
+      interval: 2s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  classicpress-files: null
+networks:
+  mariadb:
+    external: true

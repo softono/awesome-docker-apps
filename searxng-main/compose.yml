@@ -1,0 +1,35 @@
+services:
+  searxng:
+    image: searxng/searxng:2026.11.15-2d500cb6b
+    environment:
+    - INSTANCE_NAME=${INSTANCE_NAME:-coolify}
+    - BASE_URL=${SERVICE_URL_SEARXNG_8080}
+    - SEARXNG_URL=${SERVICE_URL_SEARXNG_8080}
+    - SEARXNG_BIND_ADDRESS=${SEARXNG_BIND_ADDRESS:-0.0.0.0}
+    - SEARXNG_SECRET=${SERVICE_PASSWORD_SEARXNGSECRET}
+    - SEARXNG_VALKEY_URL=valkey://redis:6379/0
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8080/healthz
+      interval: 5s
+      timeout: 5s
+      retries: 3
+    volumes:
+    - type: bind
+      source: ./settings.yml
+      target: /etc/searxng/settings.yml
+    - type: bind
+      source: ./limiter.toml
+      target: /etc/searxng/limiter.toml
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+    networks:
+    - redis
+networks:
+  redis:
+    external: true

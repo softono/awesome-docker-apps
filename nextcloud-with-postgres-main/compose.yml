@@ -1,0 +1,39 @@
+services:
+  nextcloud:
+    image: lscr.io/linuxserver/nextcloud:35.0.3
+    environment:
+    - PUID=1000
+    - PGID=1000
+    - TZ=${TZ:-Europe/Paris}
+    - POSTGRES_DB=${POSTGRES_DB:-nextcloud}
+    - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - POSTGRES_HOST=postgres
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+    volumes:
+    - nextcloud-config:/config
+    - nextcloud-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:80/status.php
+      interval: 30s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - postgres
+    - redis
+volumes:
+  nextcloud-config: null
+  nextcloud-data: null
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

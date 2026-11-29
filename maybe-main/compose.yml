@@ -1,0 +1,62 @@
+services:
+  maybe:
+    image: ghcr.io/maybe-finance/maybe:0.6.0
+    volumes:
+    - app_storage:/rails/storage
+    environment:
+    - SELF_HOSTED=true
+    - RAILS_FORCE_SSL=${RAILS_FORCE_SSL:-false}
+    - RAILS_ASSUME_SSL=${RAILS_ASSUME_SSL:-false}
+    - GOOD_JOB_EXECUTION_MODE=${GOOD_JOB_EXECUTION_MODE:-async}
+    - SECRET_KEY_BASE=${SERVICE_BASE64_64_SECRETKEYBASE}
+    - DB_HOST=postgres
+    - POSTGRES_DB=${POSTGRES_DB:-maybe-db}
+    - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - DB_PORT=5432
+    - REDIS_URL=redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379/1
+    - OPENAI_ACCESS_TOKEN=${OPENAI_ACCESS_TOKEN}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:3000
+      interval: 10s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - default
+    - postgres
+    - redis
+  worker:
+    image: ghcr.io/maybe-finance/maybe:0.6.0
+    command: bundle exec sidekiq
+    environment:
+    - POSTGRES_USER=${SERVICE_USER_POSTGRES}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - POSTGRES_DB=${POSTGRES_DB:-maybe-db}
+    - SECRET_KEY_BASE=${SERVICE_BASE64_64_SECRETKEYBASE}
+    - SELF_HOSTED=true
+    - RAILS_FORCE_SSL=${RAILS_FORCE_SSL:-false}
+    - RAILS_ASSUME_SSL=${RAILS_ASSUME_SSL:-false}
+    - GOOD_JOB_EXECUTION_MODE=${GOOD_JOB_EXECUTION_MODE:-async}
+    - DB_HOST=postgres
+    - DB_PORT=5432
+    - REDIS_URL=redis://default:${SERVICE_PASSWORD_REDIS}@redis:6379/1
+    - OPENAI_ACCESS_TOKEN=${OPENAI_ACCESS_TOKEN}
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+volumes:
+  app_storage: null
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

@@ -1,0 +1,30 @@
+services:
+  vvveb:
+    image: vvveb/vvvebcms:latest
+    volumes:
+    - vvveb-data:/var/www/html
+    environment:
+    - DB_ENGINE=mysqli
+    - DB_HOST=mariadb
+    - DB_USER=${SERVICE_USER_VVVEB}
+    - DB_PASSWORD=${SERVICE_PASSWORD_VVVEB}
+    - DB_NAME=${MARIADB_DATABASE:-vvveb}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1
+      interval: 2s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  vvveb-data: null
+networks:
+  mariadb:
+    external: true

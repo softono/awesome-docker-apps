@@ -1,0 +1,30 @@
+services:
+  orangehrm:
+    image: orangehrm/orangehrm:5.9
+    platform: linux/amd64
+    environment:
+    - ORANGEHRM_DATABASE_HOST=mariadb
+    - ORANGEHRM_DATABASE_USER=${SERVICE_USER_MYSQL}
+    - ORANGEHRM_DATABASE_PASSWORD=${SERVICE_PASSWORD_MYSQL}
+    - ORANGEHRM_DATABASE_NAME=${MYSQL_DATABASE:-orangehrm-db}
+    volumes:
+    - orangehrm-data:/orangehrm
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1
+      interval: 2s
+      timeout: 10s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  orangehrm-data: null
+networks:
+  mariadb:
+    external: true

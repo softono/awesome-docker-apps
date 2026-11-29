@@ -1,0 +1,36 @@
+services:
+  observium:
+    image: mbixtech/observium:24.12.13800
+    platform: linux/amd64
+    volumes:
+    - observium_logs:/opt/observium/logs
+    - observium_rrd:/opt/observium/rrd
+    environment:
+    - SERVICE_URL_OBSERVIUM=${SERVICE_URL_OBSERVIUM}
+    - OBSERVIUM_ADMIN_PASS=${SERVICE_PASSWORD_OBSERVIUMADMIN}
+    - OBSERVIUM_ADMIN_USER=${SERVICE_USER_OBSERVIUMADMIN}
+    - OBSERVIUM_DB_HOST=mariadb
+    - OBSERVIUM_DB_NAME=${OBSERVIUM_DB_NAME:-observium-db}
+    - OBSERVIUM_DB_PASS=${SERVICE_PASSWORD_MARIADB}
+    - OBSERVIUM_DB_USER=${SERVICE_USER_MARIADB}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  observium_logs: null
+  observium_rrd: null
+networks:
+  mariadb:
+    external: true

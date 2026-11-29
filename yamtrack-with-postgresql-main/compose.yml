@@ -1,0 +1,36 @@
+services:
+  yamtrack:
+    image: ghcr.io/fuzzygrim/yamtrack:0.26.3
+    environment:
+    - URLS=${SERVICE_URL_YAMTRACK}
+    - TZ=${TZ:-Europe/Berlin}
+    - SECRET=${SERVICE_PASSWORD_SECRET}
+    - REGISTRATION=${REGISTRATION_ENABLED:-true}
+    - REDIS_URL=redis://redis:6379
+    - DB_HOST=postgres
+    - DB_NAME=${POSTGRESQL_DATABASE:-yamtrack-db}
+    - DB_USER=${SERVICE_USER_POSTGRESQL}
+    - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRESQL}
+    - DB_PORT=5432
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --no-verbose
+      - --tries=1
+      - --spider
+      - http://127.0.0.1:8000/health/
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8000:8000
+    networks:
+    - postgres
+    - redis
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

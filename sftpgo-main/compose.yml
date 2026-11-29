@@ -1,0 +1,29 @@
+services:
+  sftpgo:
+    image: ghcr.io/drakkan/sftpgo:v2.7-alpine
+    ports:
+    - 2222:2222
+    environment:
+    - SFTPGO_DATA_PROVIDER__DRIVER=postgres
+    - SFTPGO_DATA_PROVIDER__CONNECTION_STRING=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_64_POSTGRES}@postgres:5432/${POSTGRES_DATABASE:-sftpgo-db}
+    - SFTPGO_SFTPD__BINDINGS__0__PORT=${PORT_SFTPGO:-2222}
+    - SFTPGO_LOG_LEVEL=${LOG_LEVEL:-info}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -qO- http://127.0.0.1:8080/
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    volumes:
+    - sftpgo-data:/srv/sftpgo/data
+    - sftpgo-keys:/var/lib/sftpgo
+    restart: unless-stopped
+    networks:
+    - postgres
+volumes:
+  sftpgo-data: null
+  sftpgo-keys: null
+networks:
+  postgres:
+    external: true

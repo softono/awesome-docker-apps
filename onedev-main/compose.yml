@@ -1,0 +1,32 @@
+services:
+  onedev:
+    image: 1dev/server:17.2.0
+    volumes:
+    - onedev-docker-sock:/var/run/docker.sock
+    - onedev-data:/opt/onedev
+    environment:
+    - hibernate_dialect=io.onedev.server.persistence.PostgreSQLDialect
+    - hibernate_connection_driver_class=org.postgresql.Driver
+    - hibernate_connection_url=jdbc:postgresql://postgres:5432/${POSTGRESQL_DATABASE:-onedev}
+    - hibernate_connection_username=${SERVICE_USER_DATABASE}
+    - hibernate_connection_password=${SERVICE_PASSWORD_64_DATABASE}
+    - initial_user=${SERVICE_USER_ONEDEV}
+    - initial_password=${SERVICE_PASSWORD_ONEDEV}
+    - initial_email=${ONEDEV_EMAIL:-mail@example.com}
+    - initial_server_url=${SERVICE_URL_ONEDEV}
+    - initial_ssh_root_url=${SSH_ROOT_URL:-ssh://changeme:22}
+    healthcheck:
+      test:
+      - CMD
+      - 'true'
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:6610:6610
+    networks:
+    - postgres
+volumes:
+  onedev-docker-sock: null
+  onedev-data: null
+networks:
+  postgres:
+    external: true

@@ -1,0 +1,57 @@
+services:
+  firefly:
+    image: fireflyiii/core:version-6.7.9
+    environment:
+    - APP_KEY=$SERVICE_BASE64_APPKEY
+    - DB_HOST=mariadb
+    - DB_PORT=3306
+    - DB_CONNECTION=mariadb
+    - DB_DATABASE=${MYSQL_DATABASE:-firefly}
+    - DB_USERNAME=$SERVICE_USER_MYSQL
+    - DB_PASSWORD=$SERVICE_PASSWORD_MYSQL
+    - STATIC_CRON_TOKEN=$SERVICE_BASE64_CRONTOKEN
+    - TRUSTED_PROXIES=*
+    volumes:
+    - firefly-upload:/var/www/html/storage/upload
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:8080/health
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+    networks:
+    - default
+    - mariadb
+  cron:
+    image: alpine:3.24.4
+    entrypoint:
+    - /entrypoint.sh
+    volumes:
+    - type: bind
+      source: ./entrypoint.sh
+      target: /entrypoint.sh
+    environment:
+    - STATIC_CRON_TOKEN=$SERVICE_BASE64_CRONTOKEN
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - ls /entrypoint.sh || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+    - default
+    - mariadb
+volumes:
+  firefly-upload: null
+networks:
+  mariadb:
+    external: true

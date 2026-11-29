@@ -1,0 +1,48 @@
+services:
+  mariadb:
+    image: mariadb:${MARIADB_VERSION}
+    container_name: mariadb
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      TZ: ${TZ:-UTC}
+
+    ports:
+      - "127.0.0.1:3306:3306"
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+    mem_limit: 7g
+    memswap_limit: 7g
+
+    networks:
+      - mariadb
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+
+      # Performance / resource limits (8 GB server, 1 GB reserved for OS)
+      - --innodb-buffer-pool-size=4G
+      - --innodb-buffer-pool-instances=4
+      - --innodb-log-file-size=1G
+      - --innodb-read-io-threads=4
+      - --innodb-write-io-threads=4
+      - --max-connections=250
+      - --table-open-cache=3000
+      - --thread-cache-size=96
+      - --tmp-table-size=96M
+      - --max-heap-table-size=96M
+      - --performance-schema=OFF
+      - --innodb-flush-method=O_DIRECT
+      - --skip-log-bin
+
+volumes:
+  mariadb_data:
+
+networks:
+  mariadb:
+    name: mariadb

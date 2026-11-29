@@ -1,0 +1,62 @@
+# Calcom
+
+> **Shared Database (`-main`) Variant:** This stack connects to the shared external `postgres` service(s) instead of running bundled database containers. Start the shared database stack(s) first. Ensure the target database and user configured in `.env` already exist in the shared database instance.
+
+Scheduling infrastructure for everyone.
+
+- **Documentation**: https://cal.com/docs/developing/introduction
+- **Category**: `productivity`
+- **Tags**: calcom,calendso,scheduling,open,source
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh calcom
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 calcom
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd calcom
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `calcom` | `calcom.docker.scarf.sh/calcom/cal.com:v6.2.0` | `127.0.0.1:3000:3000` |
+| `postgresql` | `postgres:16-alpine` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_CALCOM` | `http://127.0.0.1:3000` | Public/local URL for the service. |
+| `SERVICE_BASE64_CALCOMSECRET` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `SERVICE_BASE64_CALCOMKEY` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `SERVICE_USER_POSTGRES` | `postgres` | Username for postgres. |
+| `SERVICE_PASSWORD_POSTGRES` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `POSTGRES_DB` | `calendso` | Default: `calendso`. |
+| `DATABASE_HOST` | `postgresql` | Default: `postgresql`. |
+| `EMAIL_FROM` | ``(empty)`` | Required configuration value (set before starting). |
+| `EMAIL_FROM_NAME` | ``(empty)`` | Required configuration value (set before starting). |
+| `EMAIL_SERVER_HOST` | ``(empty)`` | Required configuration value (set before starting). |
+| `EMAIL_SERVER_PORT` | ``(empty)`` | Required configuration value (set before starting). |
+| `EMAIL_SERVER_USER` | ``(empty)`` | Required configuration value (set before starting). |
+| `EMAIL_SERVER_PASSWORD` | ``(empty)`` | Required configuration value (set before starting). |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

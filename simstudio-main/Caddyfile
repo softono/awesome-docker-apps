@@ -1,0 +1,5 @@
+:3000 {
+  @socket path /socket.io*
+  reverse_proxy @socket http://realtime:3002
+  reverse_proxy http://simstudio:3000
+}

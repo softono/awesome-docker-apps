@@ -1,0 +1,44 @@
+# Wordpress With Mariadb
+
+> **Shared Database (`-main`) Variant:** This stack connects to the shared external `mariadb` service(s) instead of running bundled database containers. Start the shared database stack(s) first. Ensure the target database and user configured in `.env` already exist in the shared database instance.
+
+WordPress is open source software you can use to create a beautiful website, blog, or app.
+
+- **Documentation**: https://wordpress.org
+- **Category**: `cms`
+- **Tags**: cms, blog, content, management, mariadb
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh wordpress-with-mariadb
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 wordpress-with-mariadb
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd wordpress-with-mariadb
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `wordpress` | `wordpress:7.1.4` | `127.0.0.1:80:80` |
+| `mariadb` | `mariadb:11` | `-` |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

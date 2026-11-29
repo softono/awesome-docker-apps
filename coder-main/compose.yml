@@ -1,0 +1,27 @@
+services:
+  coder:
+    image: ghcr.io/coder/coder:v2.39.1
+    environment:
+    - CODER_PG_CONNECTION_URL=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres/${POSTGRES_DB:-coder-db}?sslmode=disable
+    - CODER_HTTP_ADDRESS=0.0.0.0:7080
+    - CODER_ACCESS_URL=${SERVICE_URL_CODER}
+    volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://localhost:7080
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:7080:7080
+    networks:
+    - postgres
+networks:
+  postgres:
+    external: true

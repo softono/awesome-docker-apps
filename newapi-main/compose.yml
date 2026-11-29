@@ -1,0 +1,27 @@
+services:
+  new-api:
+    image: calciumion/new-api:v0.9.3.0
+    environment:
+    - SQL_DSN=postgres://$SERVICE_USER_POSTGRES:$SERVICE_PASSWORD_POSTGRES@postgres:5432/${POSTGRES_DATABASE:-newapi}?sslmode=disable&TimeZone=${TZ:-Asia/Shanghai}
+    - REDIS_CONN_STRING=redis://redis:6379
+    - TZ=${TZ:-Asia/Shanghai}
+    - SESSION_SECRET=$SERVICE_BASE64_64_SESSION_SECRET
+    - ERROR_LOG_ENABLED=${ERROR_LOG_ENABLED:-true}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q -O - http://localhost:3000/api/status | grep -q '"success":\s*true'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - postgres
+    - redis
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

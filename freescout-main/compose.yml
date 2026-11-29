@@ -1,0 +1,38 @@
+services:
+  freescout:
+    image: nfrastack/freescout:2.2.25
+    volumes:
+    - freescout-data:/data
+    - freescout-logs:/logs
+    environment:
+    - DB_TYPE=mariadb
+    - DB_HOST=mariadb
+    - DB_PORT=3306
+    - DB_NAME=${MARIADB_DATABASE:-freescout}
+    - DB_USER=${SERVICE_USER_MARIADB:-freescout}
+    - DB_PASS=${SERVICE_PASSWORD_MARIADB}
+    - APP_URL=${SERVICE_URL_FREESCOUT}
+    - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@example.com}
+    - ADMIN_PASS=${SERVICE_PASSWORD_ADMIN}
+    - FREESCOUT_APP_DEBUG=${FREESCOUT_APP_DEBUG:-false}
+    - TIMEZONE=${TIMEZONE:-UTC}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - 'busybox wget -qO /dev/null --header ''X-Forwarded-Proto: https'' http://127.0.0.1/login
+        || exit 1'
+      start_period: 60s
+      interval: 5s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+volumes:
+  freescout-data: null
+  freescout-logs: null
+networks:
+  mariadb:
+    external: true

@@ -1,0 +1,41 @@
+services:
+  drupal:
+    image: drupal:11-apache
+    environment:
+    - DB_HOST=postgres
+    - DB_NAME=postgres
+    - DB_USER=postgres
+    - DB_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    volumes:
+    - type: volume
+      source: drupal_modules
+      target: /var/www/html/modules
+    - type: volume
+      source: drupal_profiles
+      target: /var/www/html/profiles
+    - type: volume
+      source: drupal_themes
+      target: /var/www/html/themes
+    - type: volume
+      source: drupal_sites
+      target: /var/www/html/sites
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f http://localhost:80 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - postgres
+volumes:
+  drupal_modules: null
+  drupal_profiles: null
+  drupal_themes: null
+  drupal_sites: null
+networks:
+  postgres:
+    external: true

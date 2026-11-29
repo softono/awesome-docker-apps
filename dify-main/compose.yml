@@ -1,0 +1,610 @@
+x-shared-env:
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DEBUG: ${DEBUG:-false}
+  FLASK_DEBUG: ${FLASK_DEBUG:-false}
+  SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
+  INIT_PASSWORD: $SERVICE_USER_INITPASSWORD
+  CONSOLE_WEB_URL: ${CONSOLE_WEB_URL:-}
+  CONSOLE_API_URL: ${CONSOLE_API_URL:-}
+  SERVICE_API_URL: ${SERVICE_API_URL:-}
+  APP_WEB_URL: ${APP_WEB_URL:-}
+  FILES_URL: ${SERVICE_URL_DIFY}
+  INTERNAL_FILES_URL: ${INTERNAL_FILES_URL:-http://api:5001}
+  TRIGGER_URL: ${SERVICE_URL_DIFY}
+  ENDPOINT_URL_TEMPLATE: ${SERVICE_URL_DIFY}/e/{hook_id}
+  MIGRATION_ENABLED: ${MIGRATION_ENABLED:-true}
+  CONSOLE_CORS_ALLOW_ORIGINS: ${CONSOLE_CORS_ALLOW_ORIGINS:-*}
+  WEB_API_CORS_ALLOW_ORIGINS: ${WEB_API_CORS_ALLOW_ORIGINS:-*}
+  SERVER_WORKER_CLASS: ${SERVER_WORKER_CLASS:-gevent}
+  GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-360}
+  CELERY_WORKER_AMOUNT: ${CELERY_WORKER_AMOUNT:-4}
+  RESPECT_XFORWARD_HEADERS_ENABLED: ${RESPECT_XFORWARD_HEADERS_ENABLED:-true}
+  DB_TYPE: postgresql
+  DB_USERNAME: $SERVICE_USER_POSTGRES
+  DB_PASSWORD: $SERVICE_PASSWORD_POSTGRES
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_DATABASE: dify
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: $SERVICE_PASSWORD_REDIS
+  REDIS_KEEPALIVE: ${REDIS_KEEPALIVE:-true}
+  CELERY_BROKER_URL: redis://:$SERVICE_PASSWORD_REDIS@redis:6379/1
+  STORAGE_TYPE: ${STORAGE_TYPE:-opendal}
+  OPENDAL_SCHEME: ${OPENDAL_SCHEME:-fs}
+  OPENDAL_FS_ROOT: ${OPENDAL_FS_ROOT:-storage}
+  VECTOR_STORE: weaviate
+  WEAVIATE_ENDPOINT: http://weaviate:8080
+  WEAVIATE_GRPC_ENDPOINT: grpc://weaviate:50051
+  WEAVIATE_API_KEY: $SERVICE_PASSWORD_WEAVIATE
+  CODE_EXECUTION_ENDPOINT: http://sandbox:8194
+  CODE_EXECUTION_API_KEY: $SERVICE_PASSWORD_SANDBOX
+  SSRF_PROXY_HTTP_URL: http://ssrf_proxy:3128
+  SSRF_PROXY_HTTPS_URL: http://ssrf_proxy:3128
+  PLUGIN_DAEMON_URL: http://plugin_daemon:5002
+  PLUGIN_DAEMON_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+  PLUGIN_DAEMON_TIMEOUT: ${PLUGIN_DAEMON_TIMEOUT:-600.0}
+  INNER_API_KEY_FOR_PLUGIN: $SERVICE_PASSWORD_64_PLUGININNER
+  PLUGIN_MAX_PACKAGE_SIZE: ${PLUGIN_MAX_PACKAGE_SIZE:-52428800}
+  MARKETPLACE_ENABLED: ${MARKETPLACE_ENABLED:-true}
+  MARKETPLACE_API_URL: ${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+  AGENT_BACKEND_BASE_URL: http://agent_backend:5050
+  AGENT_BACKEND_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+  DIFY_AGENT_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+  NEXT_PUBLIC_ENABLE_AGENT_V2: ${NEXT_PUBLIC_ENABLE_AGENT_V2:-true}
+  MAIL_TYPE: ${MAIL_TYPE:-}
+  MAIL_DEFAULT_SEND_FROM: ${MAIL_DEFAULT_SEND_FROM:-}
+  SMTP_SERVER: ${SMTP_SERVER:-}
+  SMTP_PORT: ${SMTP_PORT:-465}
+  SMTP_USERNAME: ${SMTP_USERNAME:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+  SMTP_OPPORTUNISTIC_TLS: ${SMTP_OPPORTUNISTIC_TLS:-false}
+  SENTRY_DSN: ${API_SENTRY_DSN:-}
+services:
+  init_permissions:
+    image: busybox:latest
+    restart: 'no'
+    command:
+    - sh
+    - -c
+    - '[ -f /app/api/storage/.init_permissions ] || (chown -R 1001:1001 /app/api/storage
+      && touch /app/api/storage/.init_permissions)'
+    volumes:
+    - dify-storage:/app/api/storage
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - default
+    - postgres
+    - redis
+  api:
+    image: langgenius/dify-api:1.19.0
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DEBUG: ${DEBUG:-false}
+      FLASK_DEBUG: ${FLASK_DEBUG:-false}
+      SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
+      INIT_PASSWORD: $SERVICE_USER_INITPASSWORD
+      CONSOLE_WEB_URL: ${CONSOLE_WEB_URL:-}
+      CONSOLE_API_URL: ${CONSOLE_API_URL:-}
+      SERVICE_API_URL: ${SERVICE_API_URL:-}
+      APP_WEB_URL: ${APP_WEB_URL:-}
+      FILES_URL: ${SERVICE_URL_DIFY}
+      INTERNAL_FILES_URL: ${INTERNAL_FILES_URL:-http://api:5001}
+      TRIGGER_URL: ${SERVICE_URL_DIFY}
+      ENDPOINT_URL_TEMPLATE: ${SERVICE_URL_DIFY}/e/{hook_id}
+      MIGRATION_ENABLED: ${MIGRATION_ENABLED:-true}
+      CONSOLE_CORS_ALLOW_ORIGINS: ${CONSOLE_CORS_ALLOW_ORIGINS:-*}
+      WEB_API_CORS_ALLOW_ORIGINS: ${WEB_API_CORS_ALLOW_ORIGINS:-*}
+      SERVER_WORKER_CLASS: ${SERVER_WORKER_CLASS:-gevent}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-360}
+      CELERY_WORKER_AMOUNT: ${CELERY_WORKER_AMOUNT:-4}
+      RESPECT_XFORWARD_HEADERS_ENABLED: ${RESPECT_XFORWARD_HEADERS_ENABLED:-true}
+      DB_TYPE: postgresql
+      DB_USERNAME: $SERVICE_USER_POSTGRES
+      DB_PASSWORD: $SERVICE_PASSWORD_POSTGRES
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: $SERVICE_PASSWORD_REDIS
+      REDIS_KEEPALIVE: ${REDIS_KEEPALIVE:-true}
+      CELERY_BROKER_URL: redis://:$SERVICE_PASSWORD_REDIS@redis:6379/1
+      STORAGE_TYPE: ${STORAGE_TYPE:-opendal}
+      OPENDAL_SCHEME: ${OPENDAL_SCHEME:-fs}
+      OPENDAL_FS_ROOT: ${OPENDAL_FS_ROOT:-storage}
+      VECTOR_STORE: weaviate
+      WEAVIATE_ENDPOINT: http://weaviate:8080
+      WEAVIATE_GRPC_ENDPOINT: grpc://weaviate:50051
+      WEAVIATE_API_KEY: $SERVICE_PASSWORD_WEAVIATE
+      CODE_EXECUTION_ENDPOINT: http://sandbox:8194
+      CODE_EXECUTION_API_KEY: $SERVICE_PASSWORD_SANDBOX
+      SSRF_PROXY_HTTP_URL: http://ssrf_proxy:3128
+      SSRF_PROXY_HTTPS_URL: http://ssrf_proxy:3128
+      PLUGIN_DAEMON_URL: http://plugin_daemon:5002
+      PLUGIN_DAEMON_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+      PLUGIN_DAEMON_TIMEOUT: ${PLUGIN_DAEMON_TIMEOUT:-600.0}
+      INNER_API_KEY_FOR_PLUGIN: $SERVICE_PASSWORD_64_PLUGININNER
+      PLUGIN_MAX_PACKAGE_SIZE: ${PLUGIN_MAX_PACKAGE_SIZE:-52428800}
+      MARKETPLACE_ENABLED: ${MARKETPLACE_ENABLED:-true}
+      MARKETPLACE_API_URL: ${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+      AGENT_BACKEND_BASE_URL: http://agent_backend:5050
+      AGENT_BACKEND_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      DIFY_AGENT_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      NEXT_PUBLIC_ENABLE_AGENT_V2: ${NEXT_PUBLIC_ENABLE_AGENT_V2:-true}
+      MAIL_TYPE: ${MAIL_TYPE:-}
+      MAIL_DEFAULT_SEND_FROM: ${MAIL_DEFAULT_SEND_FROM:-}
+      SMTP_SERVER: ${SMTP_SERVER:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_OPPORTUNISTIC_TLS: ${SMTP_OPPORTUNISTIC_TLS:-false}
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      MODE: api
+    depends_on:
+      init_permissions:
+        condition: service_completed_successfully
+    volumes:
+    - dify-storage:/app/api/storage
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:5001/health
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+  worker:
+    image: langgenius/dify-api:1.19.0
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DEBUG: ${DEBUG:-false}
+      FLASK_DEBUG: ${FLASK_DEBUG:-false}
+      SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
+      INIT_PASSWORD: $SERVICE_USER_INITPASSWORD
+      CONSOLE_WEB_URL: ${CONSOLE_WEB_URL:-}
+      CONSOLE_API_URL: ${CONSOLE_API_URL:-}
+      SERVICE_API_URL: ${SERVICE_API_URL:-}
+      APP_WEB_URL: ${APP_WEB_URL:-}
+      FILES_URL: ${SERVICE_URL_DIFY}
+      INTERNAL_FILES_URL: ${INTERNAL_FILES_URL:-http://api:5001}
+      TRIGGER_URL: ${SERVICE_URL_DIFY}
+      ENDPOINT_URL_TEMPLATE: ${SERVICE_URL_DIFY}/e/{hook_id}
+      MIGRATION_ENABLED: ${MIGRATION_ENABLED:-true}
+      CONSOLE_CORS_ALLOW_ORIGINS: ${CONSOLE_CORS_ALLOW_ORIGINS:-*}
+      WEB_API_CORS_ALLOW_ORIGINS: ${WEB_API_CORS_ALLOW_ORIGINS:-*}
+      SERVER_WORKER_CLASS: ${SERVER_WORKER_CLASS:-gevent}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-360}
+      CELERY_WORKER_AMOUNT: ${CELERY_WORKER_AMOUNT:-4}
+      RESPECT_XFORWARD_HEADERS_ENABLED: ${RESPECT_XFORWARD_HEADERS_ENABLED:-true}
+      DB_TYPE: postgresql
+      DB_USERNAME: $SERVICE_USER_POSTGRES
+      DB_PASSWORD: $SERVICE_PASSWORD_POSTGRES
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: $SERVICE_PASSWORD_REDIS
+      REDIS_KEEPALIVE: ${REDIS_KEEPALIVE:-true}
+      CELERY_BROKER_URL: redis://:$SERVICE_PASSWORD_REDIS@redis:6379/1
+      STORAGE_TYPE: ${STORAGE_TYPE:-opendal}
+      OPENDAL_SCHEME: ${OPENDAL_SCHEME:-fs}
+      OPENDAL_FS_ROOT: ${OPENDAL_FS_ROOT:-storage}
+      VECTOR_STORE: weaviate
+      WEAVIATE_ENDPOINT: http://weaviate:8080
+      WEAVIATE_GRPC_ENDPOINT: grpc://weaviate:50051
+      WEAVIATE_API_KEY: $SERVICE_PASSWORD_WEAVIATE
+      CODE_EXECUTION_ENDPOINT: http://sandbox:8194
+      CODE_EXECUTION_API_KEY: $SERVICE_PASSWORD_SANDBOX
+      SSRF_PROXY_HTTP_URL: http://ssrf_proxy:3128
+      SSRF_PROXY_HTTPS_URL: http://ssrf_proxy:3128
+      PLUGIN_DAEMON_URL: http://plugin_daemon:5002
+      PLUGIN_DAEMON_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+      PLUGIN_DAEMON_TIMEOUT: ${PLUGIN_DAEMON_TIMEOUT:-600.0}
+      INNER_API_KEY_FOR_PLUGIN: $SERVICE_PASSWORD_64_PLUGININNER
+      PLUGIN_MAX_PACKAGE_SIZE: ${PLUGIN_MAX_PACKAGE_SIZE:-52428800}
+      MARKETPLACE_ENABLED: ${MARKETPLACE_ENABLED:-true}
+      MARKETPLACE_API_URL: ${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+      AGENT_BACKEND_BASE_URL: http://agent_backend:5050
+      AGENT_BACKEND_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      DIFY_AGENT_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      NEXT_PUBLIC_ENABLE_AGENT_V2: ${NEXT_PUBLIC_ENABLE_AGENT_V2:-true}
+      MAIL_TYPE: ${MAIL_TYPE:-}
+      MAIL_DEFAULT_SEND_FROM: ${MAIL_DEFAULT_SEND_FROM:-}
+      SMTP_SERVER: ${SMTP_SERVER:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_OPPORTUNISTIC_TLS: ${SMTP_OPPORTUNISTIC_TLS:-false}
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      MODE: worker
+    depends_on:
+      init_permissions:
+        condition: service_completed_successfully
+    volumes:
+    - dify-storage:/app/api/storage
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    restart: unless-stopped
+  worker_beat:
+    image: langgenius/dify-api:1.19.0
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DEBUG: ${DEBUG:-false}
+      FLASK_DEBUG: ${FLASK_DEBUG:-false}
+      SECRET_KEY: $SERVICE_PASSWORD_64_SECRETKEY
+      INIT_PASSWORD: $SERVICE_USER_INITPASSWORD
+      CONSOLE_WEB_URL: ${CONSOLE_WEB_URL:-}
+      CONSOLE_API_URL: ${CONSOLE_API_URL:-}
+      SERVICE_API_URL: ${SERVICE_API_URL:-}
+      APP_WEB_URL: ${APP_WEB_URL:-}
+      FILES_URL: ${SERVICE_URL_DIFY}
+      INTERNAL_FILES_URL: ${INTERNAL_FILES_URL:-http://api:5001}
+      TRIGGER_URL: ${SERVICE_URL_DIFY}
+      ENDPOINT_URL_TEMPLATE: ${SERVICE_URL_DIFY}/e/{hook_id}
+      MIGRATION_ENABLED: ${MIGRATION_ENABLED:-true}
+      CONSOLE_CORS_ALLOW_ORIGINS: ${CONSOLE_CORS_ALLOW_ORIGINS:-*}
+      WEB_API_CORS_ALLOW_ORIGINS: ${WEB_API_CORS_ALLOW_ORIGINS:-*}
+      SERVER_WORKER_CLASS: ${SERVER_WORKER_CLASS:-gevent}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-360}
+      CELERY_WORKER_AMOUNT: ${CELERY_WORKER_AMOUNT:-4}
+      RESPECT_XFORWARD_HEADERS_ENABLED: ${RESPECT_XFORWARD_HEADERS_ENABLED:-true}
+      DB_TYPE: postgresql
+      DB_USERNAME: $SERVICE_USER_POSTGRES
+      DB_PASSWORD: $SERVICE_PASSWORD_POSTGRES
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: dify
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: $SERVICE_PASSWORD_REDIS
+      REDIS_KEEPALIVE: ${REDIS_KEEPALIVE:-true}
+      CELERY_BROKER_URL: redis://:$SERVICE_PASSWORD_REDIS@redis:6379/1
+      STORAGE_TYPE: ${STORAGE_TYPE:-opendal}
+      OPENDAL_SCHEME: ${OPENDAL_SCHEME:-fs}
+      OPENDAL_FS_ROOT: ${OPENDAL_FS_ROOT:-storage}
+      VECTOR_STORE: weaviate
+      WEAVIATE_ENDPOINT: http://weaviate:8080
+      WEAVIATE_GRPC_ENDPOINT: grpc://weaviate:50051
+      WEAVIATE_API_KEY: $SERVICE_PASSWORD_WEAVIATE
+      CODE_EXECUTION_ENDPOINT: http://sandbox:8194
+      CODE_EXECUTION_API_KEY: $SERVICE_PASSWORD_SANDBOX
+      SSRF_PROXY_HTTP_URL: http://ssrf_proxy:3128
+      SSRF_PROXY_HTTPS_URL: http://ssrf_proxy:3128
+      PLUGIN_DAEMON_URL: http://plugin_daemon:5002
+      PLUGIN_DAEMON_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+      PLUGIN_DAEMON_TIMEOUT: ${PLUGIN_DAEMON_TIMEOUT:-600.0}
+      INNER_API_KEY_FOR_PLUGIN: $SERVICE_PASSWORD_64_PLUGININNER
+      PLUGIN_MAX_PACKAGE_SIZE: ${PLUGIN_MAX_PACKAGE_SIZE:-52428800}
+      MARKETPLACE_ENABLED: ${MARKETPLACE_ENABLED:-true}
+      MARKETPLACE_API_URL: ${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+      AGENT_BACKEND_BASE_URL: http://agent_backend:5050
+      AGENT_BACKEND_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      DIFY_AGENT_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      NEXT_PUBLIC_ENABLE_AGENT_V2: ${NEXT_PUBLIC_ENABLE_AGENT_V2:-true}
+      MAIL_TYPE: ${MAIL_TYPE:-}
+      MAIL_DEFAULT_SEND_FROM: ${MAIL_DEFAULT_SEND_FROM:-}
+      SMTP_SERVER: ${SMTP_SERVER:-}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_OPPORTUNISTIC_TLS: ${SMTP_OPPORTUNISTIC_TLS:-false}
+      SENTRY_DSN: ${API_SENTRY_DSN:-}
+      MODE: beat
+    depends_on:
+      init_permissions:
+        condition: service_completed_successfully
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    restart: unless-stopped
+  web:
+    image: langgenius/dify-web:1.19.0
+    environment:
+    - CONSOLE_API_URL=${CONSOLE_API_URL:-}
+    - APP_API_URL=${APP_API_URL:-}
+    - SERVER_CONSOLE_API_URL=http://api:5001
+    - HOSTNAME=0.0.0.0
+    - MARKETPLACE_API_URL=${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+    - MARKETPLACE_URL=${MARKETPLACE_URL:-https://marketplace.dify.ai}
+    - NEXT_PUBLIC_ENABLE_AGENT_V2=${NEXT_PUBLIC_ENABLE_AGENT_V2:-true}
+    - TEXT_GENERATION_TIMEOUT_MS=${TEXT_GENERATION_TIMEOUT_MS:-60000}
+    - ALLOW_EMBED=${ALLOW_EMBED:-false}
+    - CSP_WHITELIST=${CSP_WHITELIST:-}
+    - SENTRY_DSN=${WEB_SENTRY_DSN:-}
+    - NEXT_TELEMETRY_DISABLED=${NEXT_TELEMETRY_DISABLED:-1}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget -q --spider http://127.0.0.1:3000 || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  sandbox:
+    image: langgenius/dify-sandbox:0.2.15
+    environment:
+      API_KEY: $SERVICE_PASSWORD_SANDBOX
+      GIN_MODE: ${SANDBOX_GIN_MODE:-release}
+      WORKER_TIMEOUT: ${SANDBOX_WORKER_TIMEOUT:-15}
+      ENABLE_NETWORK: ${SANDBOX_ENABLE_NETWORK:-true}
+      HTTP_PROXY: http://ssrf_proxy:3128
+      HTTPS_PROXY: http://ssrf_proxy:3128
+      SANDBOX_PORT: 8194
+      PIP_MIRROR_URL: ${PIP_MIRROR_URL:-}
+    volumes:
+    - dify-sandbox-dependencies:/dependencies
+    - type: bind
+      source: ./volumes/sandbox/conf/config.yaml
+      target: /conf/config.yaml
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:8194/health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  plugin_daemon:
+    image: langgenius/dify-plugin-daemon:0.6.14-local
+    environment:
+      DB_TYPE: postgresql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: $SERVICE_USER_POSTGRES
+      DB_PASSWORD: $SERVICE_PASSWORD_POSTGRES
+      DB_DATABASE: dify_plugin
+      DB_SSL_MODE: disable
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: $SERVICE_PASSWORD_REDIS
+      SERVER_PORT: 5002
+      SERVER_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+      DIFY_INNER_API_URL: http://api:5001
+      DIFY_INNER_API_KEY: $SERVICE_PASSWORD_64_PLUGININNER
+      MAX_PLUGIN_PACKAGE_SIZE: ${PLUGIN_MAX_PACKAGE_SIZE:-52428800}
+      PPROF_ENABLED: false
+      FORCE_VERIFYING_SIGNATURE: ${FORCE_VERIFYING_SIGNATURE:-true}
+      PYTHON_ENV_INIT_TIMEOUT: ${PLUGIN_PYTHON_ENV_INIT_TIMEOUT:-120}
+      PLUGIN_MAX_EXECUTION_TIMEOUT: ${PLUGIN_MAX_EXECUTION_TIMEOUT:-600}
+      PLUGIN_REMOTE_INSTALLING_HOST: 0.0.0.0
+      PLUGIN_REMOTE_INSTALLING_PORT: 5003
+      PLUGIN_STORAGE_TYPE: local
+      PLUGIN_STORAGE_LOCAL_ROOT: /app/storage
+      PLUGIN_WORKING_PATH: /app/storage/cwd
+      PLUGIN_INSTALLED_PATH: plugin
+      PLUGIN_PACKAGE_CACHE_PATH: plugin_packages
+      PLUGIN_MEDIA_CACHE_PATH: assets
+      PIP_MIRROR_URL: ${PIP_MIRROR_URL:-}
+      MARKETPLACE_ENABLED: ${MARKETPLACE_ENABLED:-true}
+      MARKETPLACE_API_URL: ${MARKETPLACE_API_URL:-https://marketplace.dify.ai}
+    volumes:
+    - dify-plugin-daemon:/app/storage
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    restart: unless-stopped
+  agent_backend:
+    image: langgenius/dify-agent-backend:1.19.0
+    entrypoint:
+    - /bin/sh
+    - /coolify-entrypoint.sh
+    environment:
+      DIFY_AGENT_API_TOKEN: $SERVICE_PASSWORD_64_AGENTAPI
+      DIFY_AGENT_REDIS_URL: redis://:$SERVICE_PASSWORD_REDIS@redis:6379/2
+      DIFY_AGENT_PLUGIN_DAEMON_URL: http://plugin_daemon:5002
+      DIFY_AGENT_PLUGIN_DAEMON_API_KEY: $SERVICE_PASSWORD_64_PLUGINDAEMON
+      DIFY_AGENT_INNER_API_URL: http://api:5001
+      DIFY_AGENT_INNER_API_KEY: $SERVICE_PASSWORD_64_PLUGININNER
+      DIFY_AGENT_RUNTIME_BACKEND: ${DIFY_AGENT_RUNTIME_BACKEND:-local}
+      DIFY_AGENT_LOCAL_SANDBOX_ENDPOINT: http://local_sandbox:5004
+      DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN: $SERVICE_PASSWORD_64_AGENTSANDBOX
+      DIFY_AGENT_E2B_API_KEY: ${DIFY_AGENT_E2B_API_KEY:-}
+      DIFY_AGENT_SANDBOX_FILES_BASE_URL: http://api:5001
+      DIFY_AGENT_STUB_API_BASE_URL: http://agent_backend:5050/agent-stub
+      DIFY_AGENT_SERVER_SECRET: $SERVICE_PASSWORD_64_AGENTSERVER
+    volumes:
+    - type: bind
+      source: ./agent_backend/entrypoint.sh
+      target: /coolify-entrypoint.sh
+      read_only: true
+    depends_on:
+      plugin_daemon:
+        condition: service_started
+    networks:
+    - default
+    - agent_sandbox_network
+    - postgres
+    - redis
+    restart: unless-stopped
+  local_sandbox:
+    image: langgenius/dify-agent-local-sandbox:1.19.0
+    command:
+    - shellctl
+    - serve
+    - --listen
+    - 0.0.0.0:5004
+    - --require-auth-token
+    environment:
+      SHELLCTL_AUTH_TOKEN: $SERVICE_PASSWORD_64_AGENTSANDBOX
+      SHELLCTL_ENABLE_PATH_ISOLATION: ${SHELLCTL_ENABLE_PATH_ISOLATION:-true}
+      HTTP_PROXY: http://agent_ssrf_proxy:3128
+      HTTPS_PROXY: http://agent_ssrf_proxy:3128
+      NO_PROXY: localhost,127.0.0.1
+    volumes:
+    - dify-agent-local-sandbox-home:/home/dify
+    - dify-agent-local-sandbox-workspace:/workspace
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:5004/healthz
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+    - agent_sandbox_network
+    - local_sandbox_proxy_network
+    - default
+    - postgres
+    - redis
+    restart: unless-stopped
+  agent_ssrf_proxy:
+    image: ubuntu/squid:latest
+    entrypoint:
+    - /bin/sh
+    - -c
+    - /usr/sbin/squid -Nz -f /etc/squid/squid.conf && exec /usr/sbin/squid -f /etc/squid/squid.conf
+      -NYC 1
+    volumes:
+    - type: bind
+      source: ./ssrf_proxy/squid-agent.conf
+      target: /etc/squid/squid.conf
+      read_only: true
+    - type: bind
+      source: ./ssrf_proxy/dify_common.conf
+      target: /etc/squid/dify_common.conf
+      read_only: true
+    networks:
+    - default
+    - local_sandbox_proxy_network
+    - postgres
+    - redis
+    restart: unless-stopped
+  ssrf_proxy:
+    image: ubuntu/squid:latest
+    entrypoint:
+    - /bin/sh
+    - -c
+    - /usr/sbin/squid -Nz -f /etc/squid/squid.conf && exec /usr/sbin/squid -f /etc/squid/squid.conf
+      -NYC 1
+    volumes:
+    - type: bind
+      source: ./ssrf_proxy/squid.conf
+      target: /etc/squid/squid.conf
+      read_only: true
+    - type: bind
+      source: ./ssrf_proxy/dify_common.conf
+      target: /etc/squid/dify_common.conf
+      read_only: true
+    networks:
+    - ssrf_proxy_network
+    - default
+    - postgres
+    - redis
+    restart: unless-stopped
+  nginx:
+    image: nginx:latest
+    volumes:
+    - type: bind
+      source: ./nginx/default.conf
+      target: /etc/nginx/conf.d/default.conf
+      read_only: true
+    depends_on:
+    - api
+    - web
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -fsS
+      - -o
+      - /dev/null
+      - http://127.0.0.1/
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+  weaviate:
+    image: cr.weaviate.io/semitechnologies/weaviate:1.39.13
+    volumes:
+    - dify-weaviate-data:/var/lib/weaviate
+    environment:
+      PERSISTENCE_DATA_PATH: /var/lib/weaviate
+      QUERY_DEFAULTS_LIMIT: ${WEAVIATE_QUERY_DEFAULTS_LIMIT:-25}
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: false
+      DEFAULT_VECTORIZER_MODULE: none
+      CLUSTER_HOSTNAME: node1
+      AUTHENTICATION_APIKEY_ENABLED: true
+      AUTHENTICATION_APIKEY_ALLOWED_KEYS: $SERVICE_PASSWORD_WEAVIATE
+      AUTHENTICATION_APIKEY_USERS: $SERVICE_USER_WEAVIATE
+      AUTHORIZATION_ADMINLIST_ENABLED: true
+      AUTHORIZATION_ADMINLIST_USERS: $SERVICE_USER_WEAVIATE
+      DISABLE_TELEMETRY: ${WEAVIATE_DISABLE_TELEMETRY:-false}
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - --spider
+      - -q
+      - http://localhost:8080/v1/.well-known/ready
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+    - default
+    - postgres
+    - redis
+networks:
+  ssrf_proxy_network:
+    driver: bridge
+    internal: true
+  local_sandbox_proxy_network:
+    driver: bridge
+    internal: true
+  agent_sandbox_network:
+    driver: bridge
+    internal: true
+  postgres:
+    external: true
+  redis:
+    external: true
+volumes:
+  dify-storage: null
+  dify-sandbox-dependencies: null
+  dify-plugin-daemon: null
+  dify-agent-local-sandbox-home: null
+  dify-agent-local-sandbox-workspace: null
+  dify-weaviate-data: null

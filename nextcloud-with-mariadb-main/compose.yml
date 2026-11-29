@@ -1,0 +1,39 @@
+services:
+  nextcloud:
+    image: lscr.io/linuxserver/nextcloud:35.0.3
+    environment:
+    - PUID=1000
+    - PGID=1000
+    - TZ=${TZ:-Europe/Paris}
+    - MYSQL_DATABASE=${MARIADB_DATABASE:-nextcloud}
+    - MYSQL_USER=${SERVICE_USER_MARIADB}
+    - MYSQL_PASSWORD=${SERVICE_PASSWORD_MARIADB}
+    - MYSQL_HOST=mariadb
+    - REDIS_HOST=redis
+    - REDIS_PORT=6379
+    volumes:
+    - nextcloud-config:/config
+    - nextcloud-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:80/status.php
+      interval: 30s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:80:80
+    networks:
+    - mariadb
+    - redis
+volumes:
+  nextcloud-config: null
+  nextcloud-data: null
+networks:
+  mariadb:
+    external: true
+  redis:
+    external: true

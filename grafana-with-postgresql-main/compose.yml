@@ -1,0 +1,33 @@
+services:
+  grafana:
+    image: grafana/grafana:13.3.1
+    environment:
+    - GF_SERVER_ROOT_URL=${SERVICE_URL_GRAFANA}
+    - GF_SERVER_DOMAIN=${SERVICE_FQDN_GRAFANA}
+    - GF_SECURITY_ADMIN_PASSWORD=${SERVICE_PASSWORD_GRAFANA}
+    - GF_DATABASE_TYPE=postgres
+    - GF_DATABASE_HOST=postgres
+    - GF_DATABASE_USER=$SERVICE_USER_POSTGRES
+    - GF_DATABASE_PASSWORD=$SERVICE_PASSWORD_POSTGRES
+    - GF_DATABASE_NAME=${POSTGRES_DB:-grafana}
+    volumes:
+    - grafana-data:/var/lib/grafana
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:3000/api/health
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - postgres
+volumes:
+  grafana-data: null
+networks:
+  postgres:
+    external: true

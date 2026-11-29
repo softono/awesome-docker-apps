@@ -1,0 +1,13 @@
+app:
+  port: 8194
+  debug: False
+  key: dify-sandbox
+max_workers: 4
+max_requests: 50
+worker_timeout: 5
+enable_network: True
+allowed_syscalls:
+proxy:
+  socks5: ''
+  http: ''
+  https: ''

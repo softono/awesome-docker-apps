@@ -1,0 +1,33 @@
+services:
+  engram:
+    image: ghcr.io/gentleman-programming/engram:3.7.2
+    command:
+    - cloud
+    - serve
+    environment:
+    - ENGRAM_CLOUD_HOST=0.0.0.0
+    - ENGRAM_PORT=8080
+    - ENGRAM_DATABASE_URL=postgres://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+    - ENGRAM_JWT_SECRET=${SERVICE_BASE64_64_JWTSECRET}
+    - ENGRAM_CLOUD_TOKEN=${SERVICE_PASSWORD_64_CLOUDTOKEN}
+    - ENGRAM_CLOUD_ADMIN=${SERVICE_PASSWORD_64_ADMIN}
+    - ENGRAM_CLOUD_TOKEN_PEPPER=${SERVICE_PASSWORD_64_TOKENPEPPER}
+    - ENGRAM_CLOUD_ALLOWED_PROJECTS=${ENGRAM_CLOUD_ALLOWED_PROJECTS:-*}
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - --spider
+      - http://127.0.0.1:8080/health
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+    networks:
+    - postgres
+networks:
+  postgres:
+    external: true

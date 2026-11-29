@@ -1,0 +1,57 @@
+# Paymenter
+
+> **Shared Database (`-main`) Variant:** This stack connects to the shared external `mariadb`, `redis` service(s) instead of running bundled database containers. Start the shared database stack(s) first. Ensure the target database and user configured in `.env` already exist in the shared database instance.
+
+Open-Source Billing, Built for Hosting
+
+- **Documentation**: https://paymenter.org/docs/guides/docker
+- **Category**: `finance`
+- **Tags**: automation, billing, open source
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh paymenter
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 paymenter
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd paymenter
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `paymenter` | `ghcr.io/paymenter/paymenter:v1.5.9` | `127.0.0.1:80:80` |
+| `mariadb` | `mariadb:12.3` | `-` |
+| `redis` | `redis:8.10.3-alpine` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_URL_PAYMENTER_80` | `http://127.0.0.1:80` | Public/local URL for the service. |
+| `MYSQL_DATABASE` | `paymenter-db` | Default: `paymenter-db`. |
+| `SERVICE_PASSWORD_MYSQL` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SERVICE_USER_MYSQL` | `mysql` | Username for mysql. |
+| `SERVICE_PASSWORD_64_REDIS` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `SERVICE_BASE64_KEY` | `generate_random_key:base64\|32` | Auto-generated 32-byte base64 secret. |
+| `SERVICE_PASSWORD_MYSQLROOT` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

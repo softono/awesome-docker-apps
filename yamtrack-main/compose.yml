@@ -1,0 +1,28 @@
+services:
+  yamtrack:
+    image: ghcr.io/fuzzygrim/yamtrack:0.26.3
+    environment:
+    - URLS=${SERVICE_URL_YAMTRACK}
+    - TZ=${TZ:-Europe/Berlin}
+    - SECRET=${SERVICE_PASSWORD_SECRET}
+    - REGISTRATION=${REGISTRATION_ENABLED:-true}
+    - REDIS_URL=redis://redis:6379
+    volumes:
+    - yamtrack_data:/yamtrack/db
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - wget --quiet --tries=1 --spider http://127.0.0.1:8000/health/ || exit 1
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8000:8000
+    networks:
+    - redis
+volumes:
+  yamtrack_data: null
+networks:
+  redis:
+    external: true

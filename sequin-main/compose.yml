@@ -1,0 +1,34 @@
+services:
+  sequin:
+    image: sequin/sequin:v0.14.6
+    environment:
+    - SERVER_HOST=${SERVICE_FQDN_SEQUIN}
+    - PG_HOSTNAME=postgres
+    - PG_DATABASE=${POSTGRES_DB:-sequin-db}
+    - PG_PORT=5432
+    - PG_USERNAME=${SERVICE_USER_POSTGRES}
+    - PG_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - PG_POOL_SIZE=20
+    - SECRET_KEY_BASE=${SERVICE_REALBASE64_64_SECRETKEY}
+    - VAULT_KEY=${SERVICE_REALBASE64_VAULTKEY}
+    - REDIS_URL=redis://redis:6379
+    - CONFIG_FILE_PATH=/config/playground.yml
+    - FEATURE_ACCOUNT_SELF_SIGNUP=${FEATURE_ACCOUNT_SELF_SIGNUP:-false}
+    - SEQUIN_TELEMETRY_DISABLED=${SEQUIN_TELEMETRY_DISABLED:-false}
+    - CRASH_REPORTING_DISABLED=${CRASH_REPORTING_DISABLED:-false}
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - http://localhost:7376/health
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:7376:7376
+    networks:
+    - postgres
+    - redis
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

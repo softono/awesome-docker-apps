@@ -1,0 +1,69 @@
+# Seafile
+
+> **Shared Database (`-main`) Variant:** This stack connects to the shared external `mariadb` service(s) instead of running bundled database containers. Start the shared database stack(s) first. Ensure the target database and user configured in `.env` already exist in the shared database instance.
+
+Open source cloud storage system for file sync, share and document collaboration
+
+- **Documentation**: https://manual.seafile.com
+- **Category**: `storage`
+- **Tags**: file-manager,file-sharing,storage
+
+## Getting Started
+
+1. **Configure environment variables:**
+   From the `apps/` root, run the setup script to generate `.env` with random keys:
+   ```bash
+   ./scripts/setup.sh seafile
+   ```
+   Or on Windows PowerShell:
+   ```powershell
+   .\scripts\setup.ps1 seafile
+   ```
+
+2. **Start the service:**
+   ```bash
+   cd seafile
+   docker compose up -d
+   ```
+
+## Services
+
+| Service | Image | Ports |
+| --- | --- | --- |
+| `seafile` | `seafileltd/seafile-mc:12.0-latest` | `127.0.0.1:80:80` |
+| `seadoc` | `seafileltd/sdoc-server:1.0-latest` | `-` |
+| `mariadb` | `mariadb:11` | `-` |
+| `memcached` | `memcached:1.6.45` | `-` |
+
+## Environment Variables (`.env`)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `SERVICE_FQDN_SEAFILE` | `localhost` | Domain/hostname for the service. |
+| `SERVICE_PASSWORD_MYSQLROOT` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SERVICE_USER_MYSQL` | `mysql` | Username for mysql. |
+| `SERVICE_PASSWORD_MYSQL` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SEAFILE_MYSQL_DB_CCNET_DB_NAME` | `ccnet_db` | Default: `ccnet_db`. |
+| `SEAFILE_MYSQL_DB_SEAFILE_DB_NAME` | `seafile_db` | Default: `seafile_db`. |
+| `SEAFILE_MYSQL_DB_SEAHUB_DB_NAME` | `seahub_db` | Default: `seahub_db`. |
+| `TIME_ZONE` | `UTC` | Default: `UTC`. |
+| `INIT_SEAFILE_ADMIN_EMAIL` | `test@example.com` | Default: `test@example.com`. |
+| `SERVICE_PASSWORD_ADMIN` | `generate_random_key:alnum\|32` | Auto-generated 32-character password/secret. |
+| `SITE_ROOT` | `/` | Default: `/`. |
+| `NON_ROOT` | `false` | Default: `false`. |
+| `SERVICE_PASSWORD_64_JWT` | `generate_random_key:alnum\|64` | Auto-generated 64-character secret password/key. |
+| `SEAFILE_LOG_TO_STDOUT` | `true` | Default: `true`. |
+| `SERVICE_URL_SEAFILE` | `http://127.0.0.1:80` | Public/local URL for the service. |
+| `ENABLE_SEADOC` | `true` | Default: `true`. |
+| `SERVICE_URL_SEADOC` | `http://127.0.0.1:80` | Public/local URL for the service. |
+| `MYSQL_DATABASE` | `seafile-db` | Default: `seafile-db`. |
+
+## Useful Commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop services
+docker compose down
+```

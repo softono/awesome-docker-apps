@@ -1,0 +1,25 @@
+services:
+  peppermint:
+    image: pepperlabs/peppermint:latest
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://127.0.0.1:3000
+      interval: 2s
+      timeout: 10s
+      retries: 15
+    environment:
+    - DB_USERNAME=${SERVICE_USER_POSTGRES}
+    - DB_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
+    - DB_HOST=postgres
+    - DB_NAME=${POSTGRES_DB:-peppermint-db}
+    - SECRET=${SERVICE_PASSWORD_PEPPERMINT}
+    - API_URL=${SERVICE_URL_PEPPERMINT_5003}
+    restart: unless-stopped
+    networks:
+    - postgres
+networks:
+  postgres:
+    external: true

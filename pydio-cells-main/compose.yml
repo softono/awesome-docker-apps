@@ -1,0 +1,18 @@
+services:
+  cells:
+    image: pydio/cells:5.1
+    environment:
+    - CELLS_SITE_EXTERNAL=${SERVICE_URL_CELLS}
+    - CELLS_SITE_NO_TLS=1
+    volumes:
+    - cells_data:/var/cells
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:8080:8080
+    networks:
+    - mariadb
+volumes:
+  cells_data: null
+networks:
+  mariadb:
+    external: true

@@ -1,0 +1,37 @@
+services:
+  cloudreve:
+    image: cloudreve/cloudreve:4.19.1
+    environment:
+    - CR_CONF_Database.Type=postgres
+    - CR_CONF_Database.Host=postgres
+    - CR_CONF_Database.User=${SERVICE_USER_POSTGRES}
+    - CR_CONF_Database.Password=${SERVICE_PASSWORD_POSTGRES}
+    - CR_CONF_Database.Name=${POSTGRES_DB:-cloudreve-db}
+    - CR_CONF_Database.Port=5432
+    - CR_CONF_Redis.Server=redis:6379
+    - CR_CONF_Redis.Password=${SERVICE_PASSWORD_REDIS}
+    volumes:
+    - cloudreve-data:/cloudreve/data
+    healthcheck:
+      test:
+      - CMD
+      - nc
+      - -z
+      - localhost
+      - '5212'
+      interval: 20s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:5212:5212
+    networks:
+    - postgres
+    - redis
+volumes:
+  cloudreve-data: null
+networks:
+  postgres:
+    external: true
+  redis:
+    external: true

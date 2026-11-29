@@ -1,0 +1,38 @@
+services:
+  mindsdb:
+    image: mindsdb/mindsdb:v26.1.0
+    environment:
+    - SERVICE_URL_API_47335=/api
+    - MINDSDB_DOCKER_ENV=true
+    - MINDSDB_STORAGE_DIR=/mindsdb/var
+    - FLASK_DEBUG=${FLASK_DEBUG:-1}
+    - OPENAI_API_KEY=${OPENAI_API_KEY}
+    - LANGFUSE_HOST=${LANGFUSE_HOST}
+    - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY}
+    - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY}
+    - LANGFUSE_RELEASE=${LANGFUSE_RELEASE:-local}
+    - LANGFUSE_DEBUG=${LANGFUSE_DEBUG:-False}
+    - LANGFUSE_TIMEOUT=${LANGFUSE_TIMEOUT:-10}
+    - LANGFUSE_SAMPLE_RATE=${LANGFUSE_SAMPLE_RATE:-1.0}
+    - MINDSDB_DB_CON=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres/${POSTGRES_DB:-mindsdb-db}
+    volumes:
+    - mindsdb-data:/mindsdb/var
+    healthcheck:
+      test:
+      - CMD
+      - curl
+      - -f
+      - http://localhost:47334/api/util/ping
+      interval: 30s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:47334:47334
+    networks:
+    - postgres
+volumes:
+  mindsdb-data: null
+networks:
+  postgres:
+    external: true

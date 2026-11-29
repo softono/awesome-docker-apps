@@ -1,0 +1,484 @@
+x-hub-env:
+  DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?sslmode=disable
+  API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+x-spicedb-env:
+  SPICEDB_DATASTORE_ENGINE: postgres
+  SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${SERVICE_PASSWORD_SPICEDB}@postgresql:5432/spicedb?sslmode=disable
+services:
+  formbricks:
+    image: ghcr.io/formbricks/formbricks:6.2.0
+    environment:
+      WEBAPP_URL: ${SERVICE_URL_FORMBRICKS}
+      BETTER_AUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      NEXTAUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?schema=public
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      NEXTAUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      ENCRYPTION_KEY: ${SERVICE_BASE64_ENCRYPTION}
+      CRON_SECRET: ${SERVICE_BASE64_CRON}
+      REDIS_URL: redis://redis:6379
+      HUB_API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+      HUB_API_URL: http://hub:8080
+      CUBEJS_API_URL: http://cube:4000
+      CUBEJS_API_SECRET: ${SERVICE_PASSWORD_64_CUBEJS}
+      CUBEJS_JWT_ISSUER: formbricks-web
+      CUBEJS_JWT_AUDIENCE: formbricks-cube
+      AUTHZED_ENABLED: 'true'
+      AUTHZED_ENDPOINT: spicedb:50051
+      AUTHZED_TOKEN: ${SERVICE_PASSWORD_64_AUTHZEDTOKEN}
+      AUTHZED_SYSTEM_KEY: formbricks
+      AUTHZED_INSECURE: 'true'
+      AUTHZED_CONSISTENCY: fully_consistent
+      ENTERPRISE_LICENSE_KEY: ${ENTERPRISE_LICENSE_KEY}
+      MAIL_FROM: ${MAIL_FROM:-test@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Formbricks}
+      SMTP_HOST: ${SMTP_HOST:-test.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-test}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-test}
+      SMTP_SECURE_ENABLED: ${SMTP_SECURE_ENABLED:-0}
+      SMTP_REJECT_UNAUTHORIZED_TLS: ${SMTP_REJECT_UNAUTHORIZED_TLS:-1}
+      EMAIL_VERIFICATION_DISABLED: ${EMAIL_VERIFICATION_DISABLED:-1}
+      PASSWORD_RESET_DISABLED: ${PASSWORD_RESET_DISABLED:-1}
+      EMAIL_AUTH_DISABLED: ${EMAIL_AUTH_DISABLED:-0}
+      INVITE_DISABLED: ${INVITE_DISABLED:-0}
+      ASSET_PREFIX_URL: ${ASSET_PREFIX_URL}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY}
+      GITHUB_ID: ${GITHUB_ID}
+      GITHUB_SECRET: ${GITHUB_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      AZUREAD_CLIENT_ID: ${AZUREAD_CLIENT_ID}
+      AZUREAD_CLIENT_SECRET: ${AZUREAD_CLIENT_SECRET}
+      AZUREAD_TENANT_ID: ${AZUREAD_TENANT_ID}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME}
+      OIDC_SIGNING_ALGORITHM: ${OIDC_SIGNING_ALGORITHM}
+      NOTION_OAUTH_CLIENT_ID: ${NOTION_OAUTH_CLIENT_ID}
+      NOTION_OAUTH_CLIENT_SECRET: ${NOTION_OAUTH_CLIENT_SECRET}
+      GOOGLE_SHEETS_CLIENT_ID: ${GOOGLE_SHEETS_CLIENT_ID}
+      GOOGLE_SHEETS_CLIENT_SECRET: ${GOOGLE_SHEETS_CLIENT_SECRET}
+      GOOGLE_SHEETS_REDIRECT_URL: ${GOOGLE_SHEETS_REDIRECT_URL}
+      AIRTABLE_CLIENT_ID: ${AIRTABLE_CLIENT_ID}
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET}
+      PRIVACY_URL: ${PRIVACY_URL}
+      TERMS_URL: ${TERMS_URL}
+      IMPRINT_URL: ${IMPRINT_URL}
+      RATE_LIMITING_DISABLED: ${RATE_LIMITING_DISABLED:-0}
+      TELEMETRY_DISABLED: ${TELEMETRY_DISABLED:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      S3_ACCESS_KEY: ${SERVICE_USER_MINIO}
+      S3_SECRET_KEY: ${SERVICE_PASSWORD_MINIO}
+      S3_REGION: us-east-1
+      S3_BUCKET_NAME: formbricks
+      S3_ENDPOINT_URL: ${MINIO_SERVER_URL}
+      S3_FORCE_PATH_STYLE: '1'
+      SKIP_STARTUP_MIGRATION: 'true'
+    depends_on:
+      postgresql:
+        condition: service_healthy
+      cube:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - 'fetch(''http://127.0.0.1:3000/health'').then((r) => process.exit(r.ok ? 0
+        : 1)).catch(() => process.exit(1))'
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+    ports:
+    - 127.0.0.1:3000:3000
+    networks:
+    - default
+    - redis
+  formbricks-migrate:
+    image: ghcr.io/formbricks/formbricks:6.2.0
+    entrypoint:
+    - sh
+    - -c
+    command:
+    - node /home/nextjs/validate-env.mjs && node packages/database/dist/scripts/apply-migrations.js
+    environment:
+      WEBAPP_URL: ${SERVICE_URL_FORMBRICKS}
+      BETTER_AUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      NEXTAUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?schema=public
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      NEXTAUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      ENCRYPTION_KEY: ${SERVICE_BASE64_ENCRYPTION}
+      CRON_SECRET: ${SERVICE_BASE64_CRON}
+      REDIS_URL: redis://redis:6379
+      HUB_API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+      HUB_API_URL: http://hub:8080
+      CUBEJS_API_URL: http://cube:4000
+      CUBEJS_API_SECRET: ${SERVICE_PASSWORD_64_CUBEJS}
+      CUBEJS_JWT_ISSUER: formbricks-web
+      CUBEJS_JWT_AUDIENCE: formbricks-cube
+      AUTHZED_ENABLED: 'true'
+      AUTHZED_ENDPOINT: spicedb:50051
+      AUTHZED_TOKEN: ${SERVICE_PASSWORD_64_AUTHZEDTOKEN}
+      AUTHZED_SYSTEM_KEY: formbricks
+      AUTHZED_INSECURE: 'true'
+      AUTHZED_CONSISTENCY: fully_consistent
+      ENTERPRISE_LICENSE_KEY: ${ENTERPRISE_LICENSE_KEY}
+      MAIL_FROM: ${MAIL_FROM:-test@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Formbricks}
+      SMTP_HOST: ${SMTP_HOST:-test.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-test}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-test}
+      SMTP_SECURE_ENABLED: ${SMTP_SECURE_ENABLED:-0}
+      SMTP_REJECT_UNAUTHORIZED_TLS: ${SMTP_REJECT_UNAUTHORIZED_TLS:-1}
+      EMAIL_VERIFICATION_DISABLED: ${EMAIL_VERIFICATION_DISABLED:-1}
+      PASSWORD_RESET_DISABLED: ${PASSWORD_RESET_DISABLED:-1}
+      EMAIL_AUTH_DISABLED: ${EMAIL_AUTH_DISABLED:-0}
+      INVITE_DISABLED: ${INVITE_DISABLED:-0}
+      ASSET_PREFIX_URL: ${ASSET_PREFIX_URL}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY}
+      GITHUB_ID: ${GITHUB_ID}
+      GITHUB_SECRET: ${GITHUB_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      AZUREAD_CLIENT_ID: ${AZUREAD_CLIENT_ID}
+      AZUREAD_CLIENT_SECRET: ${AZUREAD_CLIENT_SECRET}
+      AZUREAD_TENANT_ID: ${AZUREAD_TENANT_ID}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME}
+      OIDC_SIGNING_ALGORITHM: ${OIDC_SIGNING_ALGORITHM}
+      NOTION_OAUTH_CLIENT_ID: ${NOTION_OAUTH_CLIENT_ID}
+      NOTION_OAUTH_CLIENT_SECRET: ${NOTION_OAUTH_CLIENT_SECRET}
+      GOOGLE_SHEETS_CLIENT_ID: ${GOOGLE_SHEETS_CLIENT_ID}
+      GOOGLE_SHEETS_CLIENT_SECRET: ${GOOGLE_SHEETS_CLIENT_SECRET}
+      GOOGLE_SHEETS_REDIRECT_URL: ${GOOGLE_SHEETS_REDIRECT_URL}
+      AIRTABLE_CLIENT_ID: ${AIRTABLE_CLIENT_ID}
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET}
+      PRIVACY_URL: ${PRIVACY_URL}
+      TERMS_URL: ${TERMS_URL}
+      IMPRINT_URL: ${IMPRINT_URL}
+      RATE_LIMITING_DISABLED: ${RATE_LIMITING_DISABLED:-0}
+      TELEMETRY_DISABLED: ${TELEMETRY_DISABLED:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      S3_ACCESS_KEY: ${SERVICE_USER_MINIO}
+      S3_SECRET_KEY: ${SERVICE_PASSWORD_MINIO}
+      S3_REGION: us-east-1
+      S3_BUCKET_NAME: formbricks
+      S3_ENDPOINT_URL: ${MINIO_SERVER_URL}
+      S3_FORCE_PATH_STYLE: '1'
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    restart: 'no'
+    networks:
+    - default
+    - redis
+  authzed-initialize:
+    image: ghcr.io/formbricks/formbricks:6.2.0
+    entrypoint:
+    - formbricks-authzed
+    command:
+    - upgrade
+    - prepare
+    environment:
+      WEBAPP_URL: ${SERVICE_URL_FORMBRICKS}
+      BETTER_AUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      NEXTAUTH_URL: ${SERVICE_URL_FORMBRICKS}
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?schema=public
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      NEXTAUTH_SECRET: ${SERVICE_BASE64_NEXTAUTH}
+      ENCRYPTION_KEY: ${SERVICE_BASE64_ENCRYPTION}
+      CRON_SECRET: ${SERVICE_BASE64_CRON}
+      REDIS_URL: redis://redis:6379
+      HUB_API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+      HUB_API_URL: http://hub:8080
+      CUBEJS_API_URL: http://cube:4000
+      CUBEJS_API_SECRET: ${SERVICE_PASSWORD_64_CUBEJS}
+      CUBEJS_JWT_ISSUER: formbricks-web
+      CUBEJS_JWT_AUDIENCE: formbricks-cube
+      AUTHZED_ENABLED: 'true'
+      AUTHZED_ENDPOINT: spicedb:50051
+      AUTHZED_TOKEN: ${SERVICE_PASSWORD_64_AUTHZEDTOKEN}
+      AUTHZED_SYSTEM_KEY: formbricks
+      AUTHZED_INSECURE: 'true'
+      AUTHZED_CONSISTENCY: fully_consistent
+      ENTERPRISE_LICENSE_KEY: ${ENTERPRISE_LICENSE_KEY}
+      MAIL_FROM: ${MAIL_FROM:-test@example.com}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Formbricks}
+      SMTP_HOST: ${SMTP_HOST:-test.example.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-test}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-test}
+      SMTP_SECURE_ENABLED: ${SMTP_SECURE_ENABLED:-0}
+      SMTP_REJECT_UNAUTHORIZED_TLS: ${SMTP_REJECT_UNAUTHORIZED_TLS:-1}
+      EMAIL_VERIFICATION_DISABLED: ${EMAIL_VERIFICATION_DISABLED:-1}
+      PASSWORD_RESET_DISABLED: ${PASSWORD_RESET_DISABLED:-1}
+      EMAIL_AUTH_DISABLED: ${EMAIL_AUTH_DISABLED:-0}
+      INVITE_DISABLED: ${INVITE_DISABLED:-0}
+      ASSET_PREFIX_URL: ${ASSET_PREFIX_URL}
+      UNSPLASH_ACCESS_KEY: ${UNSPLASH_ACCESS_KEY}
+      GITHUB_ID: ${GITHUB_ID}
+      GITHUB_SECRET: ${GITHUB_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      AZUREAD_CLIENT_ID: ${AZUREAD_CLIENT_ID}
+      AZUREAD_CLIENT_SECRET: ${AZUREAD_CLIENT_SECRET}
+      AZUREAD_TENANT_ID: ${AZUREAD_TENANT_ID}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      OIDC_DISPLAY_NAME: ${OIDC_DISPLAY_NAME}
+      OIDC_SIGNING_ALGORITHM: ${OIDC_SIGNING_ALGORITHM}
+      NOTION_OAUTH_CLIENT_ID: ${NOTION_OAUTH_CLIENT_ID}
+      NOTION_OAUTH_CLIENT_SECRET: ${NOTION_OAUTH_CLIENT_SECRET}
+      GOOGLE_SHEETS_CLIENT_ID: ${GOOGLE_SHEETS_CLIENT_ID}
+      GOOGLE_SHEETS_CLIENT_SECRET: ${GOOGLE_SHEETS_CLIENT_SECRET}
+      GOOGLE_SHEETS_REDIRECT_URL: ${GOOGLE_SHEETS_REDIRECT_URL}
+      AIRTABLE_CLIENT_ID: ${AIRTABLE_CLIENT_ID}
+      SLACK_CLIENT_ID: ${SLACK_CLIENT_ID}
+      SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET}
+      PRIVACY_URL: ${PRIVACY_URL}
+      TERMS_URL: ${TERMS_URL}
+      IMPRINT_URL: ${IMPRINT_URL}
+      RATE_LIMITING_DISABLED: ${RATE_LIMITING_DISABLED:-0}
+      TELEMETRY_DISABLED: ${TELEMETRY_DISABLED:-0}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT}
+      S3_ACCESS_KEY: ${SERVICE_USER_MINIO}
+      S3_SECRET_KEY: ${SERVICE_PASSWORD_MINIO}
+      S3_REGION: us-east-1
+      S3_BUCKET_NAME: formbricks
+      S3_ENDPOINT_URL: ${MINIO_SERVER_URL}
+      S3_FORCE_PATH_STYLE: '1'
+      LOG_LEVEL: fatal
+    depends_on:
+      formbricks-migrate:
+        condition: service_completed_successfully
+      spicedb:
+        condition: service_healthy
+    restart: 'no'
+    networks:
+    - default
+    - redis
+  hub-migrate:
+    image: ghcr.io/formbricks/hub:0.14.3
+    entrypoint:
+    - sh
+    - -c
+    command:
+    - /usr/local/bin/goose -dir /app/migrations postgres "$$DATABASE_URL" up && /usr/local/bin/river
+      migrate-up --database-url "$$DATABASE_URL"
+    environment:
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?sslmode=disable
+      API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+    depends_on:
+      formbricks-migrate:
+        condition: service_completed_successfully
+    restart: 'no'
+    networks:
+    - default
+    - redis
+  hub:
+    image: ghcr.io/formbricks/hub:0.14.3
+    environment:
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?sslmode=disable
+      API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+    depends_on:
+      hub-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  hub-worker:
+    image: ghcr.io/formbricks/hub:0.14.3
+    entrypoint:
+    - /app/hub-worker
+    environment:
+      DATABASE_URL: postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/${POSTGRESQL_DATABASE:-formbricks}?sslmode=disable
+      API_KEY: ${SERVICE_PASSWORD_64_HUBAPIKEY}
+    depends_on:
+      hub-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  cube:
+    image: ghcr.io/formbricks/cube:1.8.8-3
+    environment:
+      CUBEJS_DB_TYPE: postgres
+      CUBEJS_DB_HOST: postgresql
+      CUBEJS_DB_NAME: ${POSTGRESQL_DATABASE:-formbricks}
+      CUBEJS_DB_USER: ${SERVICE_USER_POSTGRESQL}
+      CUBEJS_DB_PASS: ${SERVICE_PASSWORD_POSTGRESQL}
+      CUBEJS_DB_PORT: 5432
+      CUBEJS_API_SECRET: ${SERVICE_PASSWORD_64_CUBEJS}
+      CUBEJS_JWT_ISSUER: formbricks-web
+      CUBEJS_JWT_AUDIENCE: formbricks-cube
+      CUBEJS_DEFAULT_API_SCOPES: meta,data
+      CUBEJS_EXTERNAL_DEFAULT: 'false'
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory
+      CUBEJS_DB_QUERY_TIMEOUT: ${CUBEJS_DB_QUERY_TIMEOUT:-60s}
+    depends_on:
+      hub-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - 'require(''http'').get(''http://127.0.0.1:4000/readyz'', (res) => { res.resume();
+        process.exit(res.statusCode === 200 ? 0 : 1); }).on(''error'', () => process.exit(1));'
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    volumes:
+    - type: bind
+      source: ./cube/cube.js
+      target: /cube/conf/cube.js
+      read_only: true
+    - type: bind
+      source: ./cube/schema/FeedbackRecords.js
+      target: /cube/conf/model/FeedbackRecords.js
+      read_only: true
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  postgresql:
+    image: pgvector/pgvector:0.8.7-pg18
+    shm_size: 512mb
+    volumes:
+    - formbricks-postgresql-data:/var/lib/postgresql
+    environment:
+    - POSTGRES_USER=${SERVICE_USER_POSTGRESQL}
+    - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRESQL}
+    - POSTGRES_DB=${POSTGRESQL_DATABASE:-formbricks}
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  authzed-db-bootstrap:
+    image: pgvector/pgvector:0.8.7-pg18
+    entrypoint:
+    - /bin/sh
+    - /usr/local/bin/authzed-postgres-bootstrap.sh
+    environment:
+    - POSTGRES_ADMIN_URL=postgresql://${SERVICE_USER_POSTGRESQL}:${SERVICE_PASSWORD_POSTGRESQL}@postgresql:5432/postgres?sslmode=disable
+    - AUTHZED_DATABASE_NAME=spicedb
+    - AUTHZED_DATABASE_USERNAME=spicedb
+    - AUTHZED_DATABASE_PASSWORD=${SERVICE_PASSWORD_SPICEDB}
+    volumes:
+    - type: bind
+      source: ./authzed-postgres-bootstrap.sh
+      target: /usr/local/bin/authzed-postgres-bootstrap.sh
+      read_only: true
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    restart: 'no'
+    networks:
+    - default
+    - redis
+  spicedb-migrate:
+    image: authzed/spicedb:v1.57.0
+    command: datastore migrate head
+    environment:
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${SERVICE_PASSWORD_SPICEDB}@postgresql:5432/spicedb?sslmode=disable
+    depends_on:
+      authzed-db-bootstrap:
+        condition: service_completed_successfully
+    restart: 'no'
+    networks:
+    - default
+    - redis
+  spicedb:
+    image: authzed/spicedb:v1.57.0
+    command: serve
+    mem_limit: 512m
+    environment:
+      SPICEDB_DATASTORE_ENGINE: postgres
+      SPICEDB_DATASTORE_CONN_URI: postgresql://spicedb:${SERVICE_PASSWORD_SPICEDB}@postgresql:5432/spicedb?sslmode=disable
+      SPICEDB_GRPC_PRESHARED_KEY: ${SERVICE_PASSWORD_64_AUTHZEDTOKEN}
+      SPICEDB_LOG_FORMAT: json
+      SPICEDB_LOG_LEVEL: info
+      SPICEDB_TELEMETRY_ENDPOINT: ''
+    depends_on:
+      spicedb-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+      - CMD
+      - /usr/local/bin/grpc_health_probe
+      - -addr=localhost:50051
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  minio:
+    image: pgsty/silo:RELEASE.2026-10-15T00-00-00Z
+    command: server /data --console-address ":9001"
+    environment:
+    - MINIO_SERVER_URL=$MINIO_SERVER_URL
+    - MINIO_BROWSER_REDIRECT_URL=$MINIO_BROWSER_REDIRECT_URL
+    - MINIO_ROOT_USER=$SERVICE_USER_MINIO
+    - MINIO_ROOT_PASSWORD=$SERVICE_PASSWORD_MINIO
+    volumes:
+    - formbricks-minio-data:/data
+    healthcheck:
+      test:
+      - CMD
+      - mc
+      - ready
+      - local
+      interval: 5s
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+    networks:
+    - default
+    - redis
+  minio-init:
+    image: pgsty/silo:RELEASE.2026-10-15T00-00-00Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: "sh -c \"\n  mc alias set local http://minio:9000 ${SERVICE_USER_MINIO}\
+      \ ${SERVICE_PASSWORD_MINIO} &&\n  mc mb -p local/formbricks || true &&\n  mc\
+      \ anonymous set private local/formbricks\n\"\n"
+    restart: 'no'
+    networks:
+    - default
+    - redis
+volumes:
+  formbricks-postgresql-data: null
+  formbricks-minio-data: null
+networks:
+  redis:
+    external: true

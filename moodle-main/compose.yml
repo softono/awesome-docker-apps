@@ -1,0 +1,35 @@
+services:
+  moodle:
+    image: docker.io/bitnamilegacy/moodle:5.0.2
+    environment:
+    - MOODLE_DATABASE_HOST=mariadb
+    - MOODLE_DATABASE_PORT_NUMBER=3306
+    - MOODLE_DATABASE_USER=$SERVICE_USER_MARIADB
+    - MOODLE_DATABASE_NAME=bitnami_moodle
+    - MOODLE_DATABASE_PASSWORD=$SERVICE_PASSWORD_MARIADB
+    - ALLOW_EMPTY_PASSWORD=no
+    - MOODLE_USERNAME=${MOODLE_USERNAME:-user}
+    - MOODLE_PASSWORD=$SERVICE_PASSWORD_MOODLE
+    - MOODLE_EMAIL=user@example.com
+    - MOODLE_SITE_NAME=${MOODLE_SITE_NAME:-New Site}
+    volumes:
+    - moodle-data:/bitnami/moodle
+    - moodledata-data:/bitnami/moodledata
+    healthcheck:
+      test:
+      - CMD
+      - php
+      - -r
+      - 'exit(file_exists(''/opt/bitnami/moodle/config.php'') ? 0 : 1);'
+      interval: 20s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    networks:
+    - mariadb
+volumes:
+  moodle-data: null
+  moodledata-data: null
+networks:
+  mariadb:
+    external: true
