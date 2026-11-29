@@ -1,7 +1,7 @@
 services:
   openviking:
     image: ghcr.io/volcengine/openviking:latest
-    container_name: memory
+    container_name: openviking
     env_file:
     - .env
     ports:
@@ -9,7 +9,6 @@ services:
     - 127.0.0.1:${OPENVIKING_GATEWAY_PORT:-1934}:${OPENVIKING_GATEWAY_PORT:-1934}
     volumes:
     - ./data:/app/.openviking
-    - ./ov.conf:/root/.openviking/ov.conf:ro
     environment:
       OPENVIKING_SERVER_PORT: ${OPENVIKING_SERVER_PORT:-1933}
       OPENVIKING_PUBLIC_BASE_URL: ${OPENVIKING_PUBLIC_BASE_URL:-}
